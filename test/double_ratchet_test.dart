@@ -25,6 +25,7 @@ void main() {
       {
         2: await opkBob.pk.asBase64(),
       },
+      null,
     );
 
     // Alice does X3DH

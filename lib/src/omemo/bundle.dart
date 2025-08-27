@@ -12,6 +12,7 @@ class OmemoBundle {
     this.spkSignatureEncoded,
     this.ikEncoded,
     this.opksEncoded,
+      this.label,
   );
 
   /// The bare Jid the Bundle belongs to
@@ -32,6 +33,8 @@ class OmemoBundle {
 
   /// The mapping of a OPK's id to the base64 encoded data
   final Map<int, String> opksEncoded;
+
+  final String? label;
 
   OmemoPublicKey get spk {
     final data = base64Decode(spkEncoded);

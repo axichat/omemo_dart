@@ -20,6 +20,7 @@ class OmemoDevice {
     this.oldSpk,
     this.oldSpkId,
     this.opks,
+    this.label,
   );
 
   /// Generate a completely new device, i.e. cryptographic identity.
@@ -47,7 +48,18 @@ class OmemoDevice {
       }
     }
 
-    return OmemoDevice(jid, id, ik, spk, spkId, signature, null, null, opks);
+    return OmemoDevice(
+      jid,
+      id,
+      ik,
+      spk,
+      spkId,
+      signature,
+      null,
+      null,
+      opks,
+      null,
+    );
   }
 
   /// Our bare Jid
@@ -77,6 +89,8 @@ class OmemoDevice {
   /// Map of an id to the associated Onetime-Prekey
   final Map<int, OmemoKeyPair> opks;
 
+  final String? label;
+
   /// This replaces the Onetime-Prekey with id [id] with a completely new one. Returns
   /// a new Device object that copies over everything but replaces said key.
   @internal
@@ -104,6 +118,7 @@ class OmemoDevice {
       oldSpk,
       oldSpkId,
       opks,
+      label,
     );
   }
 
@@ -125,6 +140,7 @@ class OmemoDevice {
       spk,
       spkId,
       opks,
+      label,
     );
   }
 
@@ -142,6 +158,7 @@ class OmemoDevice {
       oldSpk,
       oldSpkId,
       opks,
+      label,
     );
   }
 
@@ -161,6 +178,7 @@ class OmemoDevice {
       base64.encode(spkSignature),
       base64.encode(await ik.pk.getBytes()),
       encodedOpks,
+      label,
     );
   }
 
