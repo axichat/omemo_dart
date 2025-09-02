@@ -95,10 +95,26 @@ Future<Result<InvalidKeyExchangeSignatureError, X3DHAliceResult>>
   final opkId = bundle.opksEncoded.keys.elementAt(opkIndex);
   final opk = bundle.getOpk(opkId);
 
-  final dh1 = await omemoDH(ik, bundle.spk, 1);
-  final dh2 = await omemoDH(ek, bundle.ik, 2);
-  final dh3 = await omemoDH(ek, bundle.spk, 0);
-  final dh4 = await omemoDH(ek, opk, 0);
+  final dh1 = await omemoDH(
+    kp: ik,
+    pk: bundle.spk,
+    identityKey: 1,
+  );
+  final dh2 = await omemoDH(
+    kp: ek,
+    pk: bundle.ik,
+    identityKey: 2,
+  );
+  final dh3 = await omemoDH(
+    kp: ek,
+    pk: bundle.spk,
+    identityKey: 0,
+  );
+  final dh4 = await omemoDH(
+    kp: ek,
+    pk: opk,
+    identityKey: 0,
+  );
 
   final sk = await kdf(concat([dh1, dh2, dh3, dh4]));
   final ad = concat([
@@ -117,10 +133,26 @@ Future<X3DHBobResult> x3dhFromInitialMessage(
   OmemoKeyPair opk,
   OmemoKeyPair ik,
 ) async {
-  final dh1 = await omemoDH(spk, msg.ik, 2);
-  final dh2 = await omemoDH(ik, msg.ek, 1);
-  final dh3 = await omemoDH(spk, msg.ek, 0);
-  final dh4 = await omemoDH(opk, msg.ek, 0);
+  final dh1 = await omemoDH(
+    kp: spk,
+    pk: msg.ik,
+    identityKey: 2,
+  );
+  final dh2 = await omemoDH(
+    kp: ik,
+    pk: msg.ek,
+    identityKey: 1,
+  );
+  final dh3 = await omemoDH(
+    kp: spk,
+    pk: msg.ek,
+    identityKey: 0,
+  );
+  final dh4 = await omemoDH(
+    kp: opk,
+    pk: msg.ek,
+    identityKey: 0,
+  );
 
   final sk = await kdf(concat([dh1, dh2, dh3, dh4]));
   final ad = concat([

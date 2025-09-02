@@ -4,27 +4,63 @@ import 'package:moxlib/moxlib.dart';
 import 'package:omemo_dart/src/errors.dart';
 import 'package:omemo_dart/src/keys.dart';
 
-/// Performs X25519 with [kp] and [pk]. If [identityKey] is set, then
-/// it indicates which of [kp] ([identityKey] == 1) or [pk] ([identityKey] == 2)
-/// is the identity key. This is needed since the identity key pair/public key is
-/// an Ed25519 key, but we need them as X25519 keys for DH.
-Future<List<int>> omemoDH(
-  OmemoKeyPair kp,
-  OmemoPublicKey pk,
-  int identityKey,
-) async {
-  var ckp = kp;
-  var cpk = pk;
+/// Performs X25519 Diffie-Hellman key exchange.
+///
+/// [kp] - The key pair to use
+/// [pk] - The public key to exchange with
+/// [identityKey] - Indicates which key is the identity key:
+///   - 1: [kp] is the identity key
+///   - 2: [pk] is the identity key
+///   - 0: Neither is an identity key
+///
+/// Identity keys are Ed25519 keys that need conversion to X25519.
+Future<List<int>> omemoDH({
+  required OmemoKeyPair kp,
+  required OmemoPublicKey pk,
+  required int identityKey,
+}) async {
+  final curveKeyPair = await _convertToCurve25519IfNeeded(
+    kp,
+    isIdentity: identityKey == 1,
+  );
 
-  if (identityKey == 1) {
-    ckp = await kp.toCurve25519();
-  } else if (identityKey == 2) {
-    cpk = await pk.toCurve25519();
-  }
+  final curvePublicKey = await _convertPublicKeyToCurve25519IfNeeded(
+    pk,
+    isIdentity: identityKey == 2,
+  );
 
+  return _performKeyExchange(
+    keyPair: curveKeyPair,
+    publicKey: curvePublicKey,
+  );
+}
+
+/// Converts a key pair to Curve25519 if needed.
+Future<OmemoKeyPair> _convertToCurve25519IfNeeded(
+  OmemoKeyPair kp, {
+  required bool isIdentity,
+}) async {
+  if (!isIdentity) return kp;
+  return kp.toCurve25519();
+}
+
+/// Converts a public key to Curve25519 if needed.
+Future<OmemoPublicKey> _convertPublicKeyToCurve25519IfNeeded(
+  OmemoPublicKey pk, {
+  required bool isIdentity,
+}) async {
+  if (!isIdentity) return pk;
+  return pk.toCurve25519();
+}
+
+/// Performs the actual X25519 key exchange.
+Future<List<int>> _performKeyExchange({
+  required OmemoKeyPair keyPair,
+  required OmemoPublicKey publicKey,
+}) async {
   final shared = await Cryptography.instance.x25519().sharedSecretKey(
-        keyPair: await ckp.asKeyPair(),
-        remotePublicKey: cpk.asPublicKey(),
+        keyPair: await keyPair.asKeyPair(),
+        remotePublicKey: publicKey.asPublicKey(),
       );
 
   return shared.extractBytes();
@@ -51,38 +87,71 @@ class NoMacSecretBox extends SecretBox {
   }) async {}
 }
 
-/// OMEMO 0.8.3 often derives the three keys for encryption, authentication and the IV from
-/// some input using HKDF-SHA-256. As such, this is a helper function that already provides
-/// those three keys from [input] and the info string [info].
-Future<HkdfKeyResult> deriveEncryptionKeys(List<int> input, String info) async {
+/// Derives encryption, authentication, and IV keys using HKDF-SHA-256.
+///
+/// OMEMO 0.8.3 uses HKDF-SHA-256 to derive three keys from input material.
+/// Returns 80 bytes total: 32 for encryption, 32 for authentication, 16 for IV.
+Future<HkdfKeyResult> deriveEncryptionKeys({
+  required List<int> input,
+  required String info,
+}) async {
+  const outputLength = 80;
+
+  final derivedBytes = await _performHkdf(
+    input: input,
+    info: info,
+    outputLength: outputLength,
+  );
+
+  return _splitDerivedKeys(derivedBytes);
+}
+
+/// Performs HKDF-SHA-256 key derivation.
+Future<List<int>> _performHkdf({
+  required List<int> input,
+  required String info,
+  required int outputLength,
+}) async {
   final algorithm = Hkdf(
     hmac: Hmac(Sha256()),
-    outputLength: 80,
+    outputLength: outputLength,
   );
+
   final result = await algorithm.deriveKey(
     secretKey: SecretKey(input),
     nonce: List<int>.filled(32, 0x0),
     info: utf8.encode(info),
   );
-  final bytes = await result.extractBytes();
+
+  return result.extractBytes();
+}
+
+/// Splits derived key material into encryption, auth, and IV keys.
+HkdfKeyResult _splitDerivedKeys(List<int> bytes) {
+  const encryptionStart = 0;
+  const encryptionEnd = 32;
+  const authStart = 32;
+  const authEnd = 64;
+  const ivStart = 64;
+  const ivEnd = 80;
 
   return HkdfKeyResult(
-    bytes.sublist(0, 32),
-    bytes.sublist(32, 64),
-    bytes.sublist(64, 80),
+    bytes.sublist(encryptionStart, encryptionEnd),
+    bytes.sublist(authStart, authEnd),
+    bytes.sublist(ivStart, ivEnd),
   );
 }
 
-/// A small helper function to make AES-256-CBC easier. Encrypt [plaintext] using [key] as
-/// the encryption key and [iv] as the IV. Returns the ciphertext.
-Future<List<int>> aes256CbcEncrypt(
-  List<int> plaintext,
-  List<int> key,
-  List<int> iv,
-) async {
-  final algorithm = AesCbc.with256bits(
-    macAlgorithm: MacAlgorithm.empty,
-  );
+/// Encrypts data using AES-256-CBC.
+///
+/// Returns the ciphertext without MAC.
+Future<List<int>> aes256CbcEncrypt({
+  required List<int> plaintext,
+  required List<int> key,
+  required List<int> iv,
+}) async {
+  final algorithm = _createAes256CbcAlgorithm();
+
   final result = await algorithm.encrypt(
     plaintext,
     secretKey: SecretKey(key),
@@ -92,40 +161,61 @@ Future<List<int>> aes256CbcEncrypt(
   return result.cipherText;
 }
 
-/// A small helper function to make AES-256-CBC easier. Decrypt [ciphertext] using [key] as
-/// the encryption key and [iv] as the IV. Returns the ciphertext.
-Future<Result<MalformedCiphertextError, List<int>>> aes256CbcDecrypt(
-  List<int> ciphertext,
-  List<int> key,
-  List<int> iv,
-) async {
-  final algorithm = AesCbc.with256bits(
-    macAlgorithm: MacAlgorithm.empty,
-  );
+/// Decrypts data using AES-256-CBC.
+///
+/// Returns the plaintext or an error if decryption fails.
+Future<Result<MalformedCiphertextError, List<int>>> aes256CbcDecrypt({
+  required List<int> ciphertext,
+  required List<int> key,
+  required List<int> iv,
+}) async {
+  final algorithm = _createAes256CbcAlgorithm();
+
   try {
-    return Result(
-      await algorithm.decrypt(
-        NoMacSecretBox(
-          ciphertext,
-          nonce: iv,
-        ),
-        secretKey: SecretKey(key),
-      ),
+    final plaintext = await algorithm.decrypt(
+      NoMacSecretBox(ciphertext, nonce: iv),
+      secretKey: SecretKey(key),
     );
+
+    return Result(plaintext);
   } catch (ex) {
     return Result(MalformedCiphertextError(ex));
   }
 }
 
-/// OMEMO often uses the output of a HMAC-SHA-256 truncated to its first 16 bytes.
-/// Calculate the HMAC-SHA-256 of [input] using the authentication key [key] and
-/// truncate the output to 16 bytes.
-Future<List<int>> truncatedHmac(List<int> input, List<int> key) async {
+/// Creates an AES-256-CBC algorithm instance without MAC.
+AesCbc _createAes256CbcAlgorithm() {
+  return AesCbc.with256bits(
+    macAlgorithm: MacAlgorithm.empty,
+  );
+}
+
+/// Calculates truncated HMAC-SHA-256.
+///
+/// OMEMO uses HMAC-SHA-256 truncated to 16 bytes for authentication.
+Future<List<int>> truncatedHmac({
+  required List<int> input,
+  required List<int> key,
+}) async {
+  const truncateLength = 16;
+
+  final mac = await _calculateHmacSha256(
+    input: input,
+    key: key,
+  );
+
+  return mac.bytes.sublist(0, truncateLength);
+}
+
+/// Calculates HMAC-SHA-256.
+Future<Mac> _calculateHmacSha256({
+  required List<int> input,
+  required List<int> key,
+}) async {
   final algorithm = Hmac.sha256();
-  final result = await algorithm.calculateMac(
+
+  return algorithm.calculateMac(
     input,
     secretKey: SecretKey(key),
   );
-
-  return result.bytes.sublist(0, 16);
 }

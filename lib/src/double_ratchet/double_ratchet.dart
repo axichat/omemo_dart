@@ -119,7 +119,14 @@ class OmemoDoubleRatchet {
     int pkId,
   ) async {
     final dhs = await OmemoKeyPair.generateNewPair(KeyPairType.x25519);
-    final rk = await kdfRk(sk, await omemoDH(dhs, spk, 0));
+    final rk = await kdfRk(
+      sk,
+      await omemoDH(
+        kp: dhs,
+        pk: spk,
+        identityKey: 0,
+      ),
+    );
 
     return OmemoDoubleRatchet(
       dhs,
@@ -188,9 +195,9 @@ class OmemoDoubleRatchet {
     final newRk1 = await kdfRk(
       rk,
       await omemoDH(
-        dhs,
-        dhr!,
-        0,
+        kp: dhs,
+        pk: dhr!,
+        identityKey: 0,
       ),
     );
     rk = List.from(newRk1);
@@ -200,9 +207,9 @@ class OmemoDoubleRatchet {
     final newRk2 = await kdfRk(
       rk,
       await omemoDH(
-        dhs,
-        dhr!,
-        0,
+        kp: dhs,
+        pk: dhr!,
+        identityKey: 0,
       ),
     );
     rk = List.from(newRk2);
@@ -242,16 +249,25 @@ class OmemoDoubleRatchet {
     List<int> ciphertext,
     List<int> mk,
   ) async {
-    final keys = await deriveEncryptionKeys(mk, encryptHkdfInfoString);
+    final keys = await deriveEncryptionKeys(
+      input: mk,
+      info: encryptHkdfInfoString,
+    );
 
     final hmacInput = concat([sessionAd, message.message]);
-    final hmacResult = await truncatedHmac(hmacInput, keys.authenticationKey);
+    final hmacResult = await truncatedHmac(
+      input: hmacInput,
+      key: keys.authenticationKey,
+    );
     if (!listsEqual(hmacResult, message.mac)) {
       return Result(InvalidMessageHMACError());
     }
 
-    final plaintext =
-        await aes256CbcDecrypt(ciphertext, keys.encryptionKey, keys.iv);
+    final plaintext = await aes256CbcDecrypt(
+      ciphertext: ciphertext,
+      key: keys.encryptionKey,
+      iv: keys.iv,
+    );
     if (plaintext.isType<MalformedCiphertextError>()) {
       return Result(plaintext.get<MalformedCiphertextError>());
     }
@@ -333,9 +349,15 @@ class OmemoDoubleRatchet {
     cks = ck;
 
     // Generate encryption, authentication key and IV
-    final keys = await deriveEncryptionKeys(mk, encryptHkdfInfoString);
-    final ciphertext =
-        await aes256CbcEncrypt(plaintext, keys.encryptionKey, keys.iv);
+    final keys = await deriveEncryptionKeys(
+      input: mk,
+      info: encryptHkdfInfoString,
+    );
+    final ciphertext = await aes256CbcEncrypt(
+      plaintext: plaintext,
+      key: keys.encryptionKey,
+      iv: keys.iv,
+    );
 
     // Fill-in the header and serialize it here so we do it only once
     final header = OMEMOMessage()
@@ -349,7 +371,10 @@ class OmemoDoubleRatchet {
     ns++;
 
     final newAd = concat([sessionAd, headerBytes]);
-    final hmac = await truncatedHmac(newAd, keys.authenticationKey);
+    final hmac = await truncatedHmac(
+      input: newAd,
+      key: keys.authenticationKey,
+    );
     return OMEMOAuthenticatedMessage()
       ..mac = hmac
       ..message = headerBytes;

@@ -12,7 +12,7 @@ class OmemoBundle {
     this.spkSignatureEncoded,
     this.ikEncoded,
     this.opksEncoded,
-      this.label,
+    this.label,
   );
 
   /// The bare Jid the Bundle belongs to

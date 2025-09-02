@@ -217,17 +217,22 @@ class OmemoManager {
 
     final key = keyAndHmac.sublist(0, 32);
     final hmac = keyAndHmac.sublist(32, 48);
-    final derivedKeys = await deriveEncryptionKeys(key, omemoPayloadInfoString);
-    final computedHmac =
-        await truncatedHmac(ciphertext, derivedKeys.authenticationKey);
+    final derivedKeys = await deriveEncryptionKeys(
+      input: key,
+      info: omemoPayloadInfoString,
+    );
+    final computedHmac = await truncatedHmac(
+      input: ciphertext,
+      key: derivedKeys.authenticationKey,
+    );
     if (!listsEqual(hmac, computedHmac)) {
       return Result(InvalidMessageHMACError());
     }
 
     final result = await aes256CbcDecrypt(
-      ciphertext,
-      derivedKeys.encryptionKey,
-      derivedKeys.iv,
+      ciphertext: ciphertext,
+      key: derivedKeys.encryptionKey,
+      iv: derivedKeys.iv,
     );
     if (result.isType<MalformedCiphertextError>()) {
       return Result(
@@ -652,13 +657,19 @@ class OmemoManager {
     if (stanza.payload != null) {
       // Generate the key and encrypt the plaintext
       final rawKey = generateRandomBytes(32);
-      final keys = await deriveEncryptionKeys(rawKey, omemoPayloadInfoString);
-      ciphertext = await aes256CbcEncrypt(
-        utf8.encode(stanza.payload!),
-        keys.encryptionKey,
-        keys.iv,
+      final keys = await deriveEncryptionKeys(
+        input: rawKey,
+        info: omemoPayloadInfoString,
       );
-      final hmac = await truncatedHmac(ciphertext, keys.authenticationKey);
+      ciphertext = await aes256CbcEncrypt(
+        plaintext: utf8.encode(stanza.payload!),
+        key: keys.encryptionKey,
+        iv: keys.iv,
+      );
+      final hmac = await truncatedHmac(
+        input: ciphertext,
+        key: keys.authenticationKey,
+      );
       payloadKey = concat([rawKey, hmac]);
     } else {
       payloadKey = List<int>.filled(32, 0x0);

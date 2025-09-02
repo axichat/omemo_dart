@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="NONE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Refactor">
+      <change beforePath="$PROJECT_DIR$/lib/src/crypto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/crypto.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/double_ratchet/double_ratchet.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/double_ratchet/double_ratchet.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/helpers.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/helpers.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/bundle.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/omemo/bundle.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/omemo.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/omemo/omemo.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/x3dh/x3dh.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/x3dh/x3dh.dart" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="upgrade" />
+      </map>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="RESET_MODE" value="HARD" />
+  </component>
+  <component name="GitLabMergeRequestFiltersHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPENED&quot;,
+    &quot;assignee&quot;: {
+      &quot;type&quot;: &quot;org.jetbrains.plugins.gitlab.mergerequest.ui.filters.GitLabMergeRequestsFiltersValue.MergeRequestsMemberFilterValue.MergeRequestsAssigneeFilterValue&quot;,
+      &quot;username&quot;: &quot;promite&quot;,
+      &quot;fullname&quot;: &quot;Eliot Lew&quot;
+    }
+  }
+}</component>
+  <component name="GitLabMergeRequestsSettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;first&quot;: &quot;https://gitlab.com/axichat/omemo_dart.git&quot;,
+    &quot;second&quot;: &quot;e0e7f3bd-66c5-41da-85f5-503205fc3101&quot;
+  }
+}</component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7
+}</component>
+  <component name="ProjectId" id="2xgPKk2MiQaE6OxbKloPI9H2eoc" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Dart Test.Tests in omemo_dart.executor": "Run",
+    "Dart Test.Tests in omemo_test.dart.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "dart.analysis.tool.window.visible": "false",
+    "git-widget-placeholder": "master",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/eliot/StudioProjects/omemo_dart",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "show.migrate.to.gradle.popup": "false"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Dart Test.Tests in omemo_dart">
+    <configuration name="Tests in omemo_dart" type="DartTestRunConfigurationType" factoryName="Dart Test" temporary="true" nameIsGenerated="true">
+      <option name="filePath" value="$PROJECT_DIR$" />
+      <option name="scope" value="FOLDER" />
+      <method v="2" />
+    </configuration>
+    <configuration name="Tests in omemo_test.dart" type="DartTestRunConfigurationType" factoryName="Dart Test" temporary="true" nameIsGenerated="true">
+      <option name="filePath" value="$PROJECT_DIR$/test/omemo_test.dart" />
+      <option name="testName" value="omemo_test.dart" />
+      <method v="2" />
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Dart Test.Tests in omemo_dart" />
+        <item itemvalue="Dart Test.Tests in omemo_test.dart" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="" />
+      <created>1748356681781</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1748356681781</updated>
+    </task>
+    <task id="LOCAL-00001" summary="Add label property to device.">
+      <option name="closed" value="true" />
+      <created>1756332947694</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1756332947694</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Fix analysis issues">
+      <option name="closed" value="true" />
+      <created>1756573195274</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1756573195274</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Fix analysis issues">
+      <option name="closed" value="true" />
+      <created>1756573825347</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1756573825347</updated>
+    </task>
+    <task id="LOCAL-00004" summary="Consolidate session tests">
+      <option name="closed" value="true" />
+      <created>1756576024591</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1756576024591</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Move tests">
+      <option name="closed" value="true" />
+      <created>1756593366980</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1756593366980</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Refactor CLAUDE.md">
+      <option name="closed" value="true" />
+      <created>1756593389941</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1756593389941</updated>
+    </task>
+    <task id="LOCAL-00007" summary="Refactor">
+      <option name="closed" value="true" />
+      <created>1756761757831</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1756761757831</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
+    <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Add label property to device." />
+    <MESSAGE value="Fix analysis issues" />
+    <MESSAGE value="Consolidate session tests" />
+    <MESSAGE value="Move tests" />
+    <MESSAGE value="Refactor CLAUDE.md" />
+    <MESSAGE value="Refactor" />
+    <option name="LAST_COMMIT_MESSAGE" value="Refactor" />
+  </component>
+</project>
