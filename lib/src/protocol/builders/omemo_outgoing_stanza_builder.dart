@@ -1,0 +1,38 @@
+import 'package:omemo_dart/src/protocol/stanza/stanza.dart';
+
+/// Builder for constructing OmemoOutgoingStanza instances with validation.
+class OmemoOutgoingStanzaBuilder {
+  List<String>? _recipientJids;
+  String? _payload;
+
+  /// Sets the recipient JIDs for the stanza.
+  void withRecipients(List<String> recipientJids) {
+    _recipientJids = recipientJids;
+  }
+
+  /// Adds a single recipient JID to the stanza.
+  void addRecipient(String recipientJid) {
+    _recipientJids ??= [];
+    _recipientJids!.add(recipientJid);
+  }
+
+  /// Sets the payload for the stanza.
+  void withPayload(String? payload) {
+    _payload = payload;
+  }
+
+  /// Builds and validates the OmemoOutgoingStanza.
+  OmemoOutgoingStanza build() {
+    if (_recipientJids == null || _recipientJids!.isEmpty) {
+      throw ArgumentError('At least one recipient JID is required');
+    }
+
+    for (final jid in _recipientJids!) {
+      if (jid.trim().isEmpty) {
+        throw ArgumentError('Recipient JID cannot be empty');
+      }
+    }
+
+    return OmemoOutgoingStanza(_recipientJids!, _payload);
+  }
+}
