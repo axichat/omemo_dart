@@ -202,7 +202,7 @@ void main() {
       Logger.root.finest('${i + 1}/52');
       final aliceResultLoop = await aliceManager.onOutgoingStanza(
         OmemoOutgoingStanza(
-          [bobJid],
+          const [bobJid],
           'Test message $i',
         ),
       );
@@ -1015,7 +1015,7 @@ void main() {
       // Bob responds to Alice
       final bobResponseMessage = await bobManager.onOutgoingStanza(
         OmemoOutgoingStanza(
-          [aliceJid],
+          const [aliceJid],
           messageText,
         ),
       );

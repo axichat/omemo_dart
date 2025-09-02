@@ -10,40 +10,34 @@ class OmemoIncomingStanzaBuilder {
   bool _isCatchup = false;
 
   /// Sets the bare sender JID for the stanza.
-  OmemoIncomingStanzaBuilder withSender(String bareSenderJid) {
+  void withSender(String bareSenderJid) {
     _bareSenderJid = bareSenderJid;
-    return this;
   }
 
   /// Sets the sender device ID for the stanza.
-  OmemoIncomingStanzaBuilder withDeviceId(int senderDeviceId) {
+  void withDeviceId(int senderDeviceId) {
     _senderDeviceId = senderDeviceId;
-    return this;
   }
 
   /// Sets the encrypted keys for the stanza.
-  OmemoIncomingStanzaBuilder withKeys(List<EncryptedKey> keys) {
+  void withKeys(List<EncryptedKey> keys) {
     _keys = keys;
-    return this;
   }
 
   /// Adds a single encrypted key to the stanza.
-  OmemoIncomingStanzaBuilder addKey(EncryptedKey key) {
+  void addKey(EncryptedKey key) {
     _keys ??= [];
     _keys!.add(key);
-    return this;
   }
 
   /// Sets the payload for the stanza.
-  OmemoIncomingStanzaBuilder withPayload(String? payload) {
+  void withPayload(String? payload) {
     _payload = payload;
-    return this;
   }
 
   /// Marks the stanza as a catchup message.
-  OmemoIncomingStanzaBuilder asCatchup([bool isCatchup = true]) {
+  void asCatchup([bool isCatchup = true]) {
     _isCatchup = isCatchup;
-    return this;
   }
 
   /// Builds and validates the OmemoIncomingStanza.

@@ -1,11 +1,12 @@
 import 'dart:convert';
+
 import 'package:cryptography/cryptography.dart';
 import 'package:hex/hex.dart';
 import 'package:meta/meta.dart';
+import 'package:omemo_dart/src/crypto/x3dh/x3dh.dart';
 import 'package:omemo_dart/src/helpers.dart';
 import 'package:omemo_dart/src/models/keys.dart';
 import 'package:omemo_dart/src/protocol/stanza/bundle.dart';
-import 'package:omemo_dart/src/crypto/x3dh/x3dh.dart';
 
 /// This class represents an OmemoBundle but with all keypairs belonging to the keys
 @immutable

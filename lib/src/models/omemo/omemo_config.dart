@@ -1,8 +1,8 @@
 import 'package:meta/meta.dart';
-import 'package:omemo_dart/src/protocol/stanza/bundle.dart';
 import 'package:omemo_dart/src/models/omemo/device.dart';
 import 'package:omemo_dart/src/models/omemo/encryption_result.dart';
 import 'package:omemo_dart/src/models/omemo/ratchet_data.dart';
+import 'package:omemo_dart/src/protocol/stanza/bundle.dart';
 import 'package:omemo_dart/src/trust/base.dart';
 
 /// Network operation callbacks for OMEMO protocol

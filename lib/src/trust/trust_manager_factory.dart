@@ -1,5 +1,5 @@
-import 'package:omemo_dart/src/trust/implementations/always.dart';
 import 'package:omemo_dart/src/trust/base.dart';
+import 'package:omemo_dart/src/trust/implementations/always.dart';
 import 'package:omemo_dart/src/trust/implementations/btbv.dart';
 import 'package:omemo_dart/src/trust/implementations/never.dart';
 

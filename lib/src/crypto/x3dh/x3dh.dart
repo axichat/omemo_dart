@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:math';
+
 import 'package:cryptography/cryptography.dart';
 import 'package:moxlib/moxlib.dart';
 import 'package:omemo_dart/src/common/constants.dart';
 import 'package:omemo_dart/src/crypto/crypto.dart';
-import 'package:omemo_dart/src/models/errors.dart';
 import 'package:omemo_dart/src/helpers.dart';
+import 'package:omemo_dart/src/models/errors.dart';
 import 'package:omemo_dart/src/models/keys.dart';
 import 'package:omemo_dart/src/protocol/stanza/bundle.dart';
 

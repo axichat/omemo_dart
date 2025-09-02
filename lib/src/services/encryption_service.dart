@@ -1,16 +1,15 @@
 import 'dart:convert';
 
 import 'package:logging/logging.dart';
-
 import 'package:omemo_dart/src/common/constants.dart';
 import 'package:omemo_dart/src/crypto/crypto.dart';
-import 'package:omemo_dart/src/models/errors.dart';
 import 'package:omemo_dart/src/helpers.dart';
 import 'package:omemo_dart/src/managers/ratchet_manager.dart';
-import 'package:omemo_dart/src/protocol/stanza/encrypted_key.dart';
+import 'package:omemo_dart/src/models/errors.dart';
 import 'package:omemo_dart/src/models/omemo/errors.dart';
 import 'package:omemo_dart/src/models/omemo/ratchet_map_key.dart';
 import 'package:omemo_dart/src/models/protobuf/schema.pb.dart';
+import 'package:omemo_dart/src/protocol/stanza/encrypted_key.dart';
 import 'package:omemo_dart/src/trust/base.dart';
 
 final _log = Logger('EncryptionService');

@@ -6,22 +6,19 @@ class OmemoOutgoingStanzaBuilder {
   String? _payload;
 
   /// Sets the recipient JIDs for the stanza.
-  OmemoOutgoingStanzaBuilder withRecipients(List<String> recipientJids) {
+  void withRecipients(List<String> recipientJids) {
     _recipientJids = recipientJids;
-    return this;
   }
 
   /// Adds a single recipient JID to the stanza.
-  OmemoOutgoingStanzaBuilder addRecipient(String recipientJid) {
+  void addRecipient(String recipientJid) {
     _recipientJids ??= [];
     _recipientJids!.add(recipientJid);
-    return this;
   }
 
   /// Sets the payload for the stanza.
-  OmemoOutgoingStanzaBuilder withPayload(String? payload) {
+  void withPayload(String? payload) {
     _payload = payload;
-    return this;
   }
 
   /// Builds and validates the OmemoOutgoingStanza.

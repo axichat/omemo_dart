@@ -1,6 +1,6 @@
 import 'package:meta/meta.dart';
-import 'package:omemo_dart/src/protocol/stanza/encrypted_key.dart';
 import 'package:omemo_dart/src/models/omemo/errors.dart';
+import 'package:omemo_dart/src/protocol/stanza/encrypted_key.dart';
 
 @immutable
 class EncryptionResult {

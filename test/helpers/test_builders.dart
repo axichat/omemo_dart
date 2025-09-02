@@ -6,14 +6,12 @@ class TestDeviceBuilder {
   String _jid = 'test@example.com';
   int _opkAmount = 1;
 
-  TestDeviceBuilder withJid(String jid) {
+  void withJid(String jid) {
     _jid = jid;
-    return this;
   }
 
-  TestDeviceBuilder withOpkAmount(int amount) {
+  void withOpkAmount(int amount) {
     _opkAmount = amount;
-    return this;
   }
 
   Future<OmemoDevice> build() async {
@@ -31,39 +29,38 @@ class TestManagerBuilder {
   DeviceListSubscribeFunction? _fetchDeviceListSubscriptions;
   PublishDeviceBundleFunction? _publishDeviceBundle;
 
-  TestManagerBuilder withDevice(OmemoDevice device) {
+  void withDevice(OmemoDevice device) {
     _device = device;
-    return this;
   }
 
-  TestManagerBuilder withTrustManager(TrustManager trustManager) {
+  void withTrustManager(TrustManager trustManager) {
     _trustManager = trustManager;
-    return this;
   }
 
-  TestManagerBuilder withEmptyMessageHandler(SendEmptyOmemoMessageFunction handler) {
+  void withEmptyMessageHandler(
+    SendEmptyOmemoMessageFunction handler,
+  ) {
     _sendEmptyMessage = handler;
-    return this;
   }
 
-  TestManagerBuilder withDeviceListFetcher(FetchDeviceListFunction fetcher) {
+  void withDeviceListFetcher(FetchDeviceListFunction fetcher) {
     _fetchDeviceList = fetcher;
-    return this;
   }
 
-  TestManagerBuilder withBundleFetcher(FetchDeviceBundleFunction fetcher) {
+  void withBundleFetcher(FetchDeviceBundleFunction fetcher) {
     _fetchDeviceBundle = fetcher;
-    return this;
   }
 
-  TestManagerBuilder withSubscriptionsFetcher(DeviceListSubscribeFunction fetcher) {
+  void withSubscriptionsFetcher(
+    DeviceListSubscribeFunction fetcher,
+  ) {
     _fetchDeviceListSubscriptions = fetcher;
-    return this;
   }
 
-  TestManagerBuilder withBundlePublisher(PublishDeviceBundleFunction publisher) {
+  void withBundlePublisher(
+    PublishDeviceBundleFunction publisher,
+  ) {
     _publishDeviceBundle = publisher;
-    return this;
   }
 
   OmemoManager build() {

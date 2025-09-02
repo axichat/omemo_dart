@@ -1,11 +1,10 @@
 import 'dart:convert';
 
 import 'package:moxlib/moxlib.dart';
-
 import 'package:omemo_dart/src/common/constants.dart';
 import 'package:omemo_dart/src/crypto/crypto.dart';
-import 'package:omemo_dart/src/models/errors.dart';
 import 'package:omemo_dart/src/helpers.dart';
+import 'package:omemo_dart/src/models/errors.dart';
 
 /// Service for handling decryption operations
 class DecryptionService {
