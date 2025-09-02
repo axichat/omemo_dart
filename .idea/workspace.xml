@@ -5,12 +5,43 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Refactor">
-      <change beforePath="$PROJECT_DIR$/lib/src/crypto.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/crypto.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/double_ratchet/double_ratchet.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/double_ratchet/double_ratchet.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/helpers.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/helpers.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/omemo/bundle.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/omemo/bundle.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/omemo/omemo.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/omemo/omemo.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/x3dh/x3dh.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/x3dh/x3dh.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/plans/omemo-dart-style-refactoring-todo-list.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/plans/omemo-dart-style-refactoring-todo-list.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/omemo_dart.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/omemo_dart.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/crypto.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/double_ratchet/double_ratchet.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/double_ratchet/kdf.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/errors.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/keys.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/bundle.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/decryption_result.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/device.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/device_manager.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/encrypted_key.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/encryption_result.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/errors.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/fingerprint.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/omemo.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/omemo_config.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/queue.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/ratchet_data.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/ratchet_map_key.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/session_manager.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/omemo/stanza.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protobuf/.gitkeep" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protobuf/schema.pb.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protobuf/schema.pbenum.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protobuf/schema.pbjson.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protobuf/schema.pbserver.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/trust/always.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/trust/btbv.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/trust/never.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/x3dh/x3dh.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/double_ratchet_test.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/omemo_test.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/queue_test.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/trust_test.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/x3dh_test.dart" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -23,7 +54,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="upgrade" />
+        <entry key="$PROJECT_DIR$" value="master" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -57,24 +88,24 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Dart Test.Tests in omemo_dart.executor": "Run",
-    "Dart Test.Tests in omemo_test.dart.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "cf.first.check.clang-format": "false",
-    "cidr.known.project.marker": "true",
-    "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "master",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "/Users/eliot/StudioProjects/omemo_dart",
-    "settings.editor.selected.configurable": "preferences.pluginManager",
-    "show.migrate.to.gradle.popup": "false"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Dart Test.Tests in omemo_dart.executor&quot;: &quot;Run&quot;,
+    &quot;Dart Test.Tests in omemo_test.dart.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
+    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;dart.analysis.tool.window.visible&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;refactor&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/eliot/StudioProjects/omemo_dart&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;,
+    &quot;show.migrate.to.gradle.popup&quot;: &quot;false&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$" />
