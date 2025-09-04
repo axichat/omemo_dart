@@ -4,31 +4,14 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Refactor style">
-      <change afterPath="$PROJECT_DIR$/.idea/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/libraries/Dart_Packages.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/libraries/Dart_SDK.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/omemo_dart.iml" afterDir="false" />
+    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Debug tests">
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/omemo_dart.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/omemo_dart.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/core/manager.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/core/manager.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/crypto/crypto_exports.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/crypto/crypto_exports.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/crypto/double_ratchet/double_ratchet.dart" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/crypto/double_ratchet/kdf.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/crypto/double_ratchet/kdf.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/managers/ratchet_manager.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/managers/ratchet_manager.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/models/omemo/device.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/models/omemo/device.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/models/omemo/ratchet_data.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/models/omemo/ratchet_data.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/CHANGELOG.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/models/omemo/device_manager.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/models/omemo/device_manager.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/src/models/omemo/session_manager.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/models/omemo/session_manager.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/protocol/builders/omemo_outgoing_stanza_builder.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/protocol/builders/omemo_outgoing_stanza_builder.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/ratchet/ratchet_state.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/ratchet/ratchet_state.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/ratchet/skip_key_manager.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/ratchet/skip_key_manager.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/services/key_exchange_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/services/key_exchange_service.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/utils/random_utils.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/utils/random_utils.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/core/manager_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/core/manager_test.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/crypto/double_ratchet/double_ratchet_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/crypto/double_ratchet/double_ratchet_test.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/crypto/x3dh/x3dh_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/crypto/x3dh/x3dh_test.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/managers/queue_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/managers/queue_test.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -199,7 +182,15 @@
       <option name="project" value="LOCAL" />
       <updated>1756788192040</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="Debug tests">
+      <option name="closed" value="true" />
+      <created>1756959232902</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1756959232902</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -221,6 +212,7 @@
     <MESSAGE value="Refactor CLAUDE.md" />
     <MESSAGE value="Refactor" />
     <MESSAGE value="Refactor style" />
-    <option name="LAST_COMMIT_MESSAGE" value="Refactor style" />
+    <MESSAGE value="Debug tests" />
+    <option name="LAST_COMMIT_MESSAGE" value="Debug tests" />
   </component>
 </project>

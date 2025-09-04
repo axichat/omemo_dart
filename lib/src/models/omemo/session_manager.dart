@@ -46,7 +46,15 @@ class SessionCache {
   final int maxSize;
   final Map<RatchetMapKey, OmemoDoubleRatchet> _cache = {};
 
-  OmemoDoubleRatchet? get(RatchetMapKey key) => _cache[key];
+  OmemoDoubleRatchet? get(RatchetMapKey key) {
+    final value = _cache[key];
+    if (value != null) {
+      // Move to end of insertion order for LRU
+      _cache.remove(key);
+      _cache[key] = value;
+    }
+    return value;
+  }
 
   void put(RatchetMapKey key, OmemoDoubleRatchet ratchet) {
     _cache[key] = ratchet;
