@@ -1,6 +1,6 @@
-import 'package:omemo_dart/src/crypto/double_ratchet/double_ratchet.dart';
 import 'package:omemo_dart/src/models/omemo/ratchet_data.dart';
 import 'package:omemo_dart/src/models/omemo/ratchet_map_key.dart';
+import 'package:omemo_dart/src/ratchet/double_ratchet/double_ratchet.dart';
 
 /// Manages the storage and access of double ratchets
 class RatchetManager {
@@ -28,6 +28,11 @@ class RatchetManager {
 
   /// Removes a ratchet from memory only
   void removeRatchetFromMemory(RatchetMapKey key) {
+    _ratchetMap.remove(key);
+  }
+
+  /// Removes a ratchet from memory only (alias for removeRatchetFromMemory)
+  void removeRatchet(RatchetMapKey key) {
     _ratchetMap.remove(key);
   }
 

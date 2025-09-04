@@ -14,10 +14,11 @@ List<int> generateRandomBytes(int length) {
   );
 }
 
-/// Generates a random 32-bit number.
+/// Generates a random positive 31-bit number suitable for OMEMO device IDs.
 ///
-/// Returns a value between 0 inclusive and 2^32 exclusive
-/// (2^32 - 1 inclusive).
+/// Returns a value between 1 inclusive and 2^31-1 inclusive (2147483647).
+/// This ensures compatibility with XEP-0384 device ID requirements.
 int generateRandom32BitNumber() {
-  return Random.secure().nextInt(4294967295);
+  // Generate positive 31-bit number (1 to 2147483647)
+  return Random.secure().nextInt(2147483647) + 1;
 }

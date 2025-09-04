@@ -5,7 +5,6 @@ import 'package:cryptography/cryptography.dart';
 import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 import 'package:moxlib/moxlib.dart';
-import 'package:omemo_dart/src/crypto/double_ratchet/double_ratchet.dart';
 import 'package:omemo_dart/src/crypto/x3dh/x3dh.dart';
 import 'package:omemo_dart/src/helpers.dart';
 import 'package:omemo_dart/src/managers/device_list_manager.dart';
@@ -24,6 +23,7 @@ import 'package:omemo_dart/src/models/protobuf/schema.pb.dart';
 import 'package:omemo_dart/src/protocol/stanza/bundle.dart';
 import 'package:omemo_dart/src/protocol/stanza/encrypted_key.dart';
 import 'package:omemo_dart/src/protocol/stanza/stanza.dart';
+import 'package:omemo_dart/src/ratchet/double_ratchet/double_ratchet.dart';
 import 'package:omemo_dart/src/services/decryption_service.dart';
 import 'package:omemo_dart/src/services/encryption_service.dart';
 import 'package:omemo_dart/src/services/key_exchange_service.dart';
@@ -618,7 +618,13 @@ class OmemoManager {
     // Commit the ratchet and send heartbeat
     _ratchetManager.addRatchet(ratchetKey, ratchet);
     await _ratchetManager.commitRatchetChanges([ratchetKey]);
-    await _maybeSendEmptyMessage(ratchetKey, false, false);
+
+    // For catch-up messages, always send empty message after processing
+    if (stanza.isCatchup) {
+      await _maybeSendEmptyMessage(ratchetKey, true, false);
+    } else {
+      await _maybeSendEmptyMessage(ratchetKey, false, false);
+    }
 
     return DecryptionResult(
       result.get<String?>(),
@@ -907,6 +913,16 @@ class OmemoManager {
     );
     await sendEmptyOmemoMessageImpl(result, jid);
     return result;
+  }
+
+  Future<void> removeRatchet(RatchetMapKey key) async {
+    await _ratchetQueue.synchronized(
+      [key.jid],
+      () async {
+        _ratchetManager.removeRatchet(key);
+        await removeRatchets([key]);
+      },
+    );
   }
 
   /// Removes all ratchets associated with [jid].

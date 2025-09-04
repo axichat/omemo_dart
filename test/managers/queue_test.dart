@@ -18,8 +18,8 @@ void main() {
   test('Test blocking due to conflicts', () async {
     final queue = RatchetAccessQueue();
 
-    unawaited(testMethod(queue, ['a', 'b', 'c'], 5));
-    unawaited(testMethod(queue, ['a'], 4));
+    unawaited(testMethod(queue, ['a', 'b', 'c'], 1));
+    unawaited(testMethod(queue, ['a'], 1));
 
     await Future<void>.delayed(const Duration(seconds: 1));
     expect(
@@ -28,7 +28,7 @@ void main() {
     );
     expect(queue.runningOperations.length, 3);
 
-    await Future<void>.delayed(const Duration(seconds: 4));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
 
     expect(
       queue.runningOperations.containsAll(['a']),
@@ -36,16 +36,16 @@ void main() {
     );
     expect(queue.runningOperations.length, 1);
 
-    await Future<void>.delayed(const Duration(seconds: 4));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     expect(queue.runningOperations.length, 0);
   });
 
   test('Test not blocking due to no conflicts', () async {
     final queue = RatchetAccessQueue();
 
-    unawaited(testMethod(queue, ['a', 'b'], 5));
-    unawaited(testMethod(queue, ['c'], 5));
-    unawaited(testMethod(queue, ['d'], 5));
+    unawaited(testMethod(queue, ['a', 'b'], 1));
+    unawaited(testMethod(queue, ['c'], 1));
+    unawaited(testMethod(queue, ['d'], 1));
 
     await Future<void>.delayed(const Duration(seconds: 1));
     expect(queue.runningOperations.length, 4);
