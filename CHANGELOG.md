@@ -75,3 +75,7 @@ This version is a complete rework of omemo_dart!
 ## 0.6.0
 
 - Bump dependencies to fix running with never version of Dart
+
+## 0.7.0
+
+- BREAKING: Overhaul style and increase compliance

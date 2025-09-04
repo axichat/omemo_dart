@@ -69,14 +69,19 @@ class RatchetState {
     return RatchetState(
       dhs: dhs ?? this.dhs,
       dhr: dhr ?? this.dhr,
-      rk: rk ?? List.from(this.rk),
-      cks: cks ?? (this.cks != null ? List.from(this.cks!) : null),
-      ckr: ckr ?? (this.ckr != null ? List.from(this.ckr!) : null),
+      rk: rk != null ? List.from(rk) : List.from(this.rk),
+      cks: cks != null
+          ? List.from(cks)
+          : (this.cks != null ? List.from(this.cks!) : null),
+      ckr: ckr != null
+          ? List.from(ckr)
+          : (this.ckr != null ? List.from(this.ckr!) : null),
       ns: ns ?? this.ns,
       nr: nr ?? this.nr,
       pn: pn ?? this.pn,
       ik: ik ?? this.ik,
-      sessionAd: sessionAd ?? List.from(this.sessionAd),
+      sessionAd:
+          sessionAd != null ? List.from(sessionAd) : List.from(this.sessionAd),
       acknowledged: acknowledged ?? this.acknowledged,
       kex: kex ?? this.kex,
     );

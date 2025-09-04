@@ -1,5 +1,4 @@
 export 'src/core/manager.dart';
-export 'src/crypto/double_ratchet/double_ratchet.dart';
 export 'src/crypto/x3dh/x3dh.dart';
 export 'src/helpers.dart';
 export 'src/models/errors.dart';
@@ -13,5 +12,6 @@ export 'src/models/omemo/ratchet_map_key.dart';
 export 'src/protocol/stanza/bundle.dart';
 export 'src/protocol/stanza/encrypted_key.dart';
 export 'src/protocol/stanza/stanza.dart';
+export 'src/ratchet/double_ratchet/double_ratchet.dart';
 export 'src/trust/base.dart';
 export 'src/trust/implementations/btbv.dart';

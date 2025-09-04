@@ -1,5 +1,4 @@
 import 'package:meta/meta.dart';
-import 'package:omemo_dart/src/crypto/double_ratchet/double_ratchet.dart';
 import 'package:omemo_dart/src/crypto/x3dh/x3dh.dart';
 import 'package:omemo_dart/src/models/errors.dart';
 import 'package:omemo_dart/src/models/keys.dart';
@@ -7,6 +6,7 @@ import 'package:omemo_dart/src/models/omemo/device.dart';
 import 'package:omemo_dart/src/models/omemo/ratchet_data.dart';
 import 'package:omemo_dart/src/models/omemo/ratchet_map_key.dart';
 import 'package:omemo_dart/src/protocol/stanza/bundle.dart';
+import 'package:omemo_dart/src/ratchet/double_ratchet/double_ratchet.dart';
 import 'package:omemo_dart/src/trust/base.dart';
 
 /// Callback to commit ratchets to persistent storage.
@@ -46,7 +46,15 @@ class SessionCache {
   final int maxSize;
   final Map<RatchetMapKey, OmemoDoubleRatchet> _cache = {};
 
-  OmemoDoubleRatchet? get(RatchetMapKey key) => _cache[key];
+  OmemoDoubleRatchet? get(RatchetMapKey key) {
+    final value = _cache[key];
+    if (value != null) {
+      // Move to end of insertion order for LRU
+      _cache.remove(key);
+      _cache[key] = value;
+    }
+    return value;
+  }
 
   void put(RatchetMapKey key, OmemoDoubleRatchet ratchet) {
     _cache[key] = ratchet;

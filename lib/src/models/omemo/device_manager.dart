@@ -60,6 +60,9 @@ class DeviceManager {
       _deviceLists.remove(jid);
       return null;
     }
+    // Update access order for LRU
+    _deviceLists.remove(jid);
+    _deviceLists[jid] = entry.withRefresh();
     return entry.devices;
   }
 

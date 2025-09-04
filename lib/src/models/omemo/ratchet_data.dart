@@ -1,4 +1,4 @@
-import 'package:omemo_dart/src/crypto/double_ratchet/double_ratchet.dart';
+import 'package:omemo_dart/src/ratchet/double_ratchet/double_ratchet.dart';
 
 class OmemoRatchetData {
   const OmemoRatchetData(

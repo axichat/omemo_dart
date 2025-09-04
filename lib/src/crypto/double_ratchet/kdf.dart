@@ -10,20 +10,20 @@ const kdfCkNextChainKey = 0x02;
 
 /// Signals KDF_CK function as specified by OMEMO 0.8.3.
 Future<List<int>> kdfCk(List<int> ck, int constant) async {
-  final hkdf = Hkdf(hmac: Hmac(Sha256()), outputLength: 32);
-  final result = await hkdf.deriveKey(
+  final hmac = Hmac(Sha256());
+  final mac = await hmac.calculateMac(
+    [constant],
     secretKey: SecretKey(ck),
-    nonce: [constant],
   );
 
-  return result.extractBytes();
+  return mac.bytes;
 }
 
 /// Signals KDF_RK function as specified by OMEMO 0.8.3.
 Future<List<int>> kdfRk(List<int> rk, List<int> dhOut) async {
   final algorithm = Hkdf(
     hmac: Hmac(Sha256()),
-    outputLength: 32,
+    outputLength: 64,
   );
   final result = await algorithm.deriveKey(
     secretKey: SecretKey(dhOut),

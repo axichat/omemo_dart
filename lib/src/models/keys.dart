@@ -49,6 +49,16 @@ class OmemoPublicKey {
 
   SimplePublicKey asPublicKey() => _pubkey;
 
+  @override
+  bool operator ==(Object other) {
+    return other is OmemoPublicKey &&
+        type == other.type &&
+        listsEqual(_pubkey.bytes, other._pubkey.bytes);
+  }
+
+  @override
+  int get hashCode => Object.hash(type, Object.hashAll(_pubkey.bytes));
+
   @visibleForTesting
   Future<bool> equals(OmemoPublicKey key) async {
     return type == key.type &&

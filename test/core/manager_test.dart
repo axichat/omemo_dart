@@ -25,8 +25,9 @@ void main() {
     var bobEmptyMessageSent = 0;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -123,8 +124,9 @@ void main() {
     var bobEmptyMessageSent = 0;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     EncryptionResult? bobEmptyMessage;
     final aliceManager = OmemoManager(
@@ -286,7 +288,7 @@ void main() {
     const aliceJid = TestJids.aliceJid;
     const bobJid = TestJids.bobJid;
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -317,11 +319,11 @@ void main() {
     var oldDevice = true;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
     final bobOldDevice =
-        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
     final bobCurrentDevice =
-        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -405,11 +407,11 @@ void main() {
     var bothDevices = false;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
     final bobDevice1 =
-        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
     final bobDevice2 =
-        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -517,11 +519,11 @@ void main() {
     var bothDevices = false;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
     final bobDevice1 =
-        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
     final bobDevice2 =
-        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -668,10 +670,11 @@ void main() {
     const cocoJid = TestJids.cocoJid;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
     final cocoDevice =
-        await OmemoDevice.generateNewDevice(cocoJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(cocoJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -757,8 +760,9 @@ void main() {
     var failure = false;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -847,7 +851,7 @@ void main() {
     const bobJid = TestJids.bobJid;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -887,8 +891,9 @@ void main() {
     const cocoJid = TestJids.cocoJid;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -955,8 +960,9 @@ void main() {
     const bobJid = TestJids.bobJid;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -1039,8 +1045,9 @@ void main() {
     const bobJid = TestJids.bobJid;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     EncryptionResult? aliceEmptyMessage;
     final aliceManager = OmemoManager(
@@ -1178,8 +1185,9 @@ void main() {
     const bobJid = TestJids.bobJid;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     EncryptionResult? aliceEmptyMessage;
     final aliceManager = OmemoManager(
@@ -1313,8 +1321,9 @@ void main() {
     const bobJid = TestJids.bobJid;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -1464,8 +1473,9 @@ void main() {
     const bobJid = TestJids.bobJid;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -1535,10 +1545,11 @@ void main() {
     const bobJid = TestJids.bobJid;
 
     final aliceDevice1 =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
     final aliceDevice2 =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager1 = OmemoManager(
       aliceDevice1,
@@ -1666,10 +1677,11 @@ void main() {
     const bobJid = TestJids.bobJid;
 
     final aliceDevice1 =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
     final aliceDevice2 =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager1 = OmemoManager(
       aliceDevice1,
@@ -1792,8 +1804,9 @@ void main() {
     const bobJid = TestJids.bobJid;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,
@@ -1905,8 +1918,9 @@ void main() {
     const bobJid = TestJids.bobJid;
 
     final aliceDevice =
-        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 1);
-    final bobDevice = await OmemoDevice.generateNewDevice(bobJid, opkAmount: 1);
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
 
     final aliceManager = OmemoManager(
       aliceDevice,

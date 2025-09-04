@@ -29,6 +29,12 @@ class OmemoDevice {
     String jid, {
     int opkAmount = 100,
   }) async {
+    // Ensure minimum PreKey requirement per XEP-0384
+    if (opkAmount < 25) {
+      throw ArgumentError(
+        'opkAmount must be at least 25 per XEP-0384 specification',
+      );
+    }
     final id = generateRandom32BitNumber();
     final ik = await OmemoKeyPair.generateNewPair(KeyPairType.ed25519);
     final spk = await OmemoKeyPair.generateNewPair(KeyPairType.x25519);
@@ -94,19 +100,26 @@ class OmemoDevice {
 
   /// This replaces the Onetime-Prekey with id [id] with a completely new one. Returns
   /// a new Device object that copies over everything but replaces said key.
+  /// If PreKey count falls below 25, replenishes to 100 keys per XEP-0384.
   @internal
   Future<OmemoDevice> replaceOnetimePrekey(int id) async {
-    opks.remove(id);
+    final newOpks = Map<int, OmemoKeyPair>.from(opks);
+    newOpks.remove(id);
 
-    // Generate a new unique id for the OPK.
-    while (true) {
-      final newId = generateRandom32BitNumber();
-      if (opks.containsKey(newId)) {
-        continue;
+    // Replenish PreKeys if count falls below minimum
+    final targetCount = newOpks.length < 25 ? 100 : newOpks.length + 1;
+
+    while (newOpks.length < targetCount) {
+      // Generate a new unique id for the OPK
+      while (true) {
+        final newId = generateRandom32BitNumber();
+        if (newOpks.containsKey(newId)) {
+          continue;
+        }
+
+        newOpks[newId] = await OmemoKeyPair.generateNewPair(KeyPairType.x25519);
+        break;
       }
-
-      opks[newId] = await OmemoKeyPair.generateNewPair(KeyPairType.x25519);
-      break;
     }
 
     return OmemoDevice(
@@ -118,7 +131,7 @@ class OmemoDevice {
       spkSignature,
       oldSpk,
       oldSpkId,
-      opks,
+      newOpks,
       label,
     );
   }
