@@ -31,11 +31,6 @@ class RatchetManager {
     _ratchetMap.remove(key);
   }
 
-  /// Removes a ratchet from memory only (alias for removeRatchetFromMemory)
-  void removeRatchet(RatchetMapKey key) {
-    _ratchetMap.remove(key);
-  }
-
   /// Checks if a ratchet exists
   bool hasRatchet(RatchetMapKey key) => _ratchetMap.containsKey(key);
 

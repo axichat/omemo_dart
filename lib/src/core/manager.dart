@@ -919,7 +919,7 @@ class OmemoManager {
     await _ratchetQueue.synchronized(
       [key.jid],
       () async {
-        _ratchetManager.removeRatchet(key);
+        _ratchetManager.removeRatchetFromMemory(key);
         await removeRatchets([key]);
       },
     );
