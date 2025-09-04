@@ -12,4 +12,3 @@ pubspec.lock
 # NixOS
 .direnv
 .envrc
-/xep384.html
