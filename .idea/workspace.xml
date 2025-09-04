@@ -4,8 +4,9 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Refactor style">
+    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Remove redundant function">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -168,7 +169,15 @@
       <option name="project" value="LOCAL" />
       <updated>1756788192040</updated>
     </task>
-    <option name="localTasksCounter" value="9" />
+    <task id="LOCAL-00009" summary="Remove redundant function">
+      <option name="closed" value="true" />
+      <created>1757003877292</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1757003877292</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -190,6 +199,7 @@
     <MESSAGE value="Refactor CLAUDE.md" />
     <MESSAGE value="Refactor" />
     <MESSAGE value="Refactor style" />
-    <option name="LAST_COMMIT_MESSAGE" value="Refactor style" />
+    <MESSAGE value="Remove redundant function" />
+    <option name="LAST_COMMIT_MESSAGE" value="Remove redundant function" />
   </component>
 </project>
