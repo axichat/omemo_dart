@@ -5,8 +5,27 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Remove redundant function">
+      <change afterPath="$PROJECT_DIR$/lib/src/protocol/omemo/empty_message_handler.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/src/protocol/sce/envelope.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/src/protocol/sce/envelope_builder.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/src/protocol/xml/omemo_message_builder.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/lib/src/ratchet/double_ratchet/double_ratchet.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/helpers/crypto_helpers.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/helpers/message_builders.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/helpers/mock_pubsub.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/helpers/session_assertions.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/helpers/test_fixtures.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/integration/message_ordering_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/integration/session_establishment_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/integration/session_recovery_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/managers/device_list_manager_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/models/keys_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/models/session_cache_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/protocol/omemo/empty_message_handler_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/protocol/sce/envelope_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/protocol/xml/omemo_message_builder_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/ratchet/skip_key_manager_test.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -17,9 +36,15 @@
     <option name="formatViaClangd" value="false" />
   </component>
   <component name="Git.Settings">
+    <option name="PUSH_TAGS">
+      <GitPushTagMode>
+        <option name="argument" value="--tags" />
+        <option name="title" value="All" />
+      </GitPushTagMode>
+    </option>
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="master" />
+        <entry key="$PROJECT_DIR$" value="dev" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -64,7 +89,7 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "!2 on dev",
+    "git-widget-placeholder": "master",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "/Users/eliot/StudioProjects/omemo_dart",
     "settings.editor.selected.configurable": "preferences.pluginManager",
