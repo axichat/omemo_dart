@@ -148,8 +148,10 @@ class OmemoDoubleRatchet {
   }
 
   /// Skip message keys until receive counter equals [until].
-  Future<OmemoError?> _skipMessageKeys(int until,
-      [OmemoPublicKey? dhKey]) async {
+  Future<OmemoError?> _skipMessageKeys(
+    int until, [
+    OmemoPublicKey? dhKey,
+  ]) async {
     if (_state.nr + maxSkip < until) {
       return SkippingTooManyKeysError();
     }
@@ -173,7 +175,9 @@ class OmemoDoubleRatchet {
 
       final keyForStorage = dhKey ?? _state.dhr!;
       _skipKeyManager.addSkippedKey(
-          SkippedKey(keyForStorage, currentNr + 1), mk);
+        SkippedKey(keyForStorage, currentNr + 1),
+        mk,
+      );
       currentNr++;
     }
 

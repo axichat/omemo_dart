@@ -57,7 +57,7 @@ void main() {
 
     test('cache size limit is enforced', () {
       // Fill cache to capacity
-      for (int i = 0; i < 3; i++) {
+      for (var i = 0; i < 3; i++) {
         cache.putTest(testKeys[i], testValues[i]);
       }
       expect(cache.testCache.length, equals(3));

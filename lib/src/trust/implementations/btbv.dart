@@ -1,3 +1,4 @@
+import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 import 'package:omemo_dart/src/helpers.dart';
 import 'package:omemo_dart/src/models/omemo/ratchet_map_key.dart';
@@ -69,8 +70,11 @@ enum BTBVTrustState {
         return BTBVTrustState.blindTrust;
       case 3:
         return BTBVTrustState.verified;
-      // TODO(Unknown): Should we handle this better?
       default:
+        // Log warning about unknown trust state value for debugging
+        Logger('BTBVTrustState').warning(
+          'Unknown trust state value: $value, defaulting to notTrusted',
+        );
         return BTBVTrustState.notTrusted;
     }
   }

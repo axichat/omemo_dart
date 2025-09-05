@@ -4,28 +4,53 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Remove redundant function">
-      <change afterPath="$PROJECT_DIR$/lib/src/protocol/omemo/empty_message_handler.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/src/protocol/sce/envelope.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/src/protocol/sce/envelope_builder.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/src/protocol/xml/omemo_message_builder.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/lib/src/ratchet/double_ratchet/double_ratchet.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/helpers/crypto_helpers.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/helpers/message_builders.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/helpers/mock_pubsub.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/helpers/session_assertions.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/helpers/test_fixtures.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/integration/message_ordering_test.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/integration/session_establishment_test.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/integration/session_recovery_test.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/managers/device_list_manager_test.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/models/keys_test.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/models/session_cache_test.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/protocol/omemo/empty_message_handler_test.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/protocol/sce/envelope_test.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/protocol/xml/omemo_message_builder_test.dart" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/test/ratchet/skip_key_manager_test.dart" afterDir="false" />
+    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Add rest of files">
+      <change afterPath="$PROJECT_DIR$/.claude/docs/omemo-api-reference.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.claude/docs/omemo-persistence.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.claude/docs/omemo-quick-start.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.claude/docs/omemo-xmpp-integration.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/CLAUDE.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/coverage.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/lcov.info" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/core/manager_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/crypto/double_ratchet/double_ratchet_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/crypto/x3dh/x3dh_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/integration/message_ordering_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/integration/session_establishment_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/integration/session_recovery_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/managers/device_list_manager_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/managers/queue_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/models/keys_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/models/session_cache_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/protocol/omemo/empty_message_handler_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/protocol/sce/envelope_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/protocol/xml/omemo_message_builder_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/ratchet/skip_key_manager_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/coverage/test/trust/implementations/trust_test.dart.vm.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/integration/manager_validation_test.dart" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/test/protocol/validators/stanza_validator_test.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/example/omemo_dart_example.dart" beforeDir="false" afterPath="$PROJECT_DIR$/example/omemo_dart_example.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/core/manager.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/core/manager.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/models/errors.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/models/errors.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/models/omemo/encryption_result.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/models/omemo/encryption_result.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protocol/builders/omemo_incoming_stanza_builder.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protocol/builders/omemo_outgoing_stanza_builder.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protocol/protocol.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/protocol/protocol.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protocol/sce/envelope.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protocol/sce/envelope_builder.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/protocol/validators/stanza_validator.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/protocol/validators/stanza_validator.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/ratchet/double_ratchet/double_ratchet.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/ratchet/double_ratchet/double_ratchet.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/services/decryption_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/services/decryption_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/trust/implementations/btbv.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/trust/implementations/btbv.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/trust/trust.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/trust/trust.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/trust/trust_manager_factory.dart" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/utils/list_utils.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/utils/list_utils.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/crypto/double_ratchet/double_ratchet_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/crypto/double_ratchet/double_ratchet_test.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/models/session_cache_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/models/session_cache_test.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/test/protocol/sce/envelope_test.dart" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -86,10 +111,11 @@
     "RunOnceActivity.cidr.known.project.marker": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "master",
+    "git-widget-placeholder": "integrate-protocol-layer",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "/Users/eliot/StudioProjects/omemo_dart",
     "settings.editor.selected.configurable": "preferences.pluginManager",

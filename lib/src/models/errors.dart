@@ -37,3 +37,11 @@ class MalformedCiphertextError extends OmemoError {
 
 /// Caused by an empty <key /> element
 class MalformedEncryptedKeyError extends OmemoError {}
+
+/// Triggered when input validation fails for stanza objects
+class ValidationError extends OmemoError {
+  ValidationError(this.message);
+
+  /// The validation error message
+  final String message;
+}

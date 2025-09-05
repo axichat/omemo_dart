@@ -12,3 +12,6 @@ pubspec.lock
 # NixOS
 .direnv
 .envrc
+/MIGRATION_GUIDE.md
+/xep384.html
+/.claude/plans/
