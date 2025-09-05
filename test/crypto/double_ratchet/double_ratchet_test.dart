@@ -166,9 +166,7 @@ void main() {
 
       // DEBUG: Check what we got back
       if (!decryptedResult.isType<List<int>>()) {
-        print(
-          'Decryption failed with error: ${decryptedResult.get<OmemoError>()}',
-        );
+        // Decryption failed - error will be caught by expect below
       }
       // Verify decryption succeeded
       expect(decryptedResult.isType<List<int>>(), isTrue);

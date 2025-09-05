@@ -8,12 +8,14 @@ class OmemoMessageBuilder {
   bool _isEmptyMessage = false;
 
   /// Sets the sender device ID (required for header 'sid' attribute)
+  // ignore: avoid_returning_this
   OmemoMessageBuilder withSenderDeviceId(int deviceId) {
     _senderDeviceId = deviceId;
     return this;
   }
 
   /// Adds encrypted keys for a specific recipient JID
+  // ignore: avoid_returning_this
   OmemoMessageBuilder withKeysForRecipient(
     String recipientJid,
     List<EncryptedKey> keys,
@@ -23,6 +25,7 @@ class OmemoMessageBuilder {
   }
 
   /// Adds a single encrypted key for a recipient
+  // ignore: avoid_returning_this
   OmemoMessageBuilder withKeyForRecipient(
     String recipientJid,
     EncryptedKey key,
@@ -35,6 +38,7 @@ class OmemoMessageBuilder {
   }
 
   /// Sets the encrypted payload (base64 encoded envelope)
+  // ignore: avoid_returning_this
   OmemoMessageBuilder withPayload(String base64Payload) {
     if (_isEmptyMessage) {
       throw ArgumentError('Cannot set payload on empty message');
@@ -44,6 +48,7 @@ class OmemoMessageBuilder {
   }
 
   /// Marks this as an empty OMEMO message (no payload element)
+  // ignore: avoid_returning_this
   OmemoMessageBuilder asEmptyMessage() {
     if (_payload != null) {
       throw ArgumentError('Cannot mark message as empty when payload is set');
@@ -56,11 +61,10 @@ class OmemoMessageBuilder {
   String buildEncryptedElement() {
     _validate();
 
-    final buffer = StringBuffer();
-    buffer.write("<encrypted xmlns='urn:xmpp:omemo:2'>");
-
-    // Header element with sender device ID
-    buffer.write("<header sid='$_senderDeviceId'>");
+    final buffer = StringBuffer()
+      ..write("<encrypted xmlns='urn:xmpp:omemo:2'>")
+      // Header element with sender device ID
+      ..write("<header sid='$_senderDeviceId'>");
 
     // Keys elements grouped by recipient JID
     for (final entry in _recipientKeys.entries) {
@@ -75,9 +79,10 @@ class OmemoMessageBuilder {
           if (key.kex) {
             buffer.write(" kex='true'");
           }
-          buffer.write('>');
-          buffer.write(key.value);
-          buffer.write('</key>');
+          buffer
+            ..write('>')
+            ..write(key.value)
+            ..write('</key>');
         }
 
         buffer.write('</keys>');
@@ -88,9 +93,10 @@ class OmemoMessageBuilder {
 
     // Payload element (only if not empty message)
     if (!_isEmptyMessage && _payload != null) {
-      buffer.write('<payload>');
-      buffer.write(_payload);
-      buffer.write('</payload>');
+      buffer
+        ..write('<payload>')
+        ..write(_payload)
+        ..write('</payload>');
     }
 
     buffer.write('</encrypted>');
@@ -104,19 +110,18 @@ class OmemoMessageBuilder {
     String? messageId,
     String messageType = 'chat',
   }) {
-    final buffer = StringBuffer();
-    buffer.write('<message');
-    buffer.write(" from='$fromJid'");
-    buffer.write(" to='$toJid'");
-    buffer.write(" type='$messageType'");
+    final buffer = StringBuffer()
+      ..write('<message')
+      ..write(" from='$fromJid'")
+      ..write(" to='$toJid'")
+      ..write(" type='$messageType'");
     if (messageId != null) {
       buffer.write(" id='$messageId'");
     }
-    buffer.write('>');
-
-    buffer.write(buildEncryptedElement());
-
-    buffer.write('</message>');
+    buffer
+      ..write('>')
+      ..write(buildEncryptedElement())
+      ..write('</message>');
     return buffer.toString();
   }
 
@@ -149,6 +154,7 @@ class OmemoMessageBuilder {
   }
 
   /// Creates a pre-configured builder for heartbeat messages
+  // ignore: prefer_constructors_over_static_methods
   static OmemoMessageBuilder heartbeat(int senderDeviceId) {
     return OmemoMessageBuilder()
         .withSenderDeviceId(senderDeviceId)
@@ -156,11 +162,13 @@ class OmemoMessageBuilder {
   }
 
   /// Creates a pre-configured builder for key exchange messages
+  // ignore: prefer_constructors_over_static_methods
   static OmemoMessageBuilder keyExchange(int senderDeviceId) {
     return OmemoMessageBuilder().withSenderDeviceId(senderDeviceId);
   }
 
   /// Creates a pre-configured builder for regular messages
+  // ignore: prefer_constructors_over_static_methods
   static OmemoMessageBuilder regular(int senderDeviceId, String payload) {
     return OmemoMessageBuilder()
         .withSenderDeviceId(senderDeviceId)
