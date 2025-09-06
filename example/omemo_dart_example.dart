@@ -78,6 +78,7 @@ void main() async {
 
   // Next, we encrypt the envelope element using Alice's [OmemoManager]. It will
   // automatically attempt to fetch the device bundles of Bob.
+  // NEW: The OmemoManager now includes automatic input validation
   final message = await aliceManager.onOutgoingStanza(
     const OmemoOutgoingStanza(
       // The bare receiver Jid
@@ -88,25 +89,32 @@ void main() async {
     ),
   );
 
-  // In a proper implementation, we would also do some error checking here.
+  // NEW: Enhanced error checking includes validation errors
+  if (!message.canSend) {
+    for (final entry in message.deviceEncryptionErrors.entries) {
+      print('Failed to encrypt to ${entry.key}: ${entry.value}');
+    }
+    return; // Don't send if encryption failed
+  }
+
+  // NEW: Check if this is an empty message (heartbeat)
+  if (message.isEmptyMessage) {
+    print('This is a heartbeat message with proper 32-zero-byte format');
+  }
 
   // Alice now builds the actual message stanza for Bob
-  final payload = base64.encode(message.ciphertext!);
   final aliceDevice = await aliceManager.getDevice();
-  // Since we know we have just one key for Bob, we take a shortcut. However, in the real
-  // world, we have to serialise every EncryptedKey to a <key /> element and group them
-  // per Jid.
-  final key = message.encryptedKeys[bobJid]![0];
 
-  // Note that the key's "kex" attribute refers to key.kex. It just means that the
-  // encrypted key also contains the required data for Bob to build a session with Alice.
+  // Option 1: Build XML manually (old way - still supported)
+  final payload = base64.encode(message.ciphertext!);
+  final key = message.encryptedKeys[bobJid]![0];
   // ignore: unused_local_variable
-  final aliceStanza = '''
+  final aliceStanzaManual = '''
 <message from='$aliceJid/device1' to='$bobJid/device2'>
   <encrypted xmlns='urn:xmpp:omemo:2'>
     <header sid='${aliceDevice.id}'>
       <keys jid='$bobJid'>
-        <key rid='${key.rid} kex='${key.kex}'>
+        <key rid='${key.rid}' kex='${key.kex}'>
           ${key.value}
         </key>
       </keys>
@@ -118,6 +126,18 @@ void main() async {
 </message>
 ''';
 
+  // Option 2: Use the new XML builder (recommended)
+  // NEW: Convenient method automatically handles empty vs regular messages
+  final aliceStanza = message.buildMessageStanza(
+    fromJid: '$aliceJid/device1',
+    toJid: '$bobJid/device2',
+    messageId: 'msg-123', // Optional message ID
+  );
+
+  // Option 3: Build just the encrypted element if you need more control
+  final encryptedElement = message.buildXmlElement(aliceDevice.id);
+  print('Generated encrypted element: $encryptedElement');
+
   // Alice can now send this message to Bob using our preferred XMPP library.
   // ...
 
@@ -128,7 +148,7 @@ void main() async {
   ];
 
   // Bob extracts the payload and attempts to decrypt it.
-  // ignore: unused_local_variable
+  // NEW: Enhanced decryption with automatic validation
   final bobMessage = await bobManager.onIncomingStanza(
     OmemoIncomingStanza(
       // The bare sender JID of the message. In this case, it's Alice's.
@@ -150,6 +170,19 @@ void main() async {
       false,
     ),
   );
+
+  // NEW: Enhanced error handling includes validation errors
+  if (bobMessage.error != null) {
+    if (bobMessage.error is ValidationError) {
+      print(
+          'Stanza validation failed: ${(bobMessage.error as ValidationError).message}');
+    } else {
+      print('Decryption failed: ${bobMessage.error}');
+    }
+    return; // Don't process invalid/undecryptable messages
+  }
+
+  print('Successfully decrypted message: ${bobMessage.payload}');
 
   // All Bob has to do now is replace the OMEMO wrapper element
   // <encrypted xmlns='urn:xmpp:omemo:2' />) with the content of the <content /> element

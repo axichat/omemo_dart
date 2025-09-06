@@ -148,8 +148,10 @@ class OmemoDoubleRatchet {
   }
 
   /// Skip message keys until receive counter equals [until].
-  Future<OmemoError?> _skipMessageKeys(int until,
-      [OmemoPublicKey? dhKey]) async {
+  Future<OmemoError?> _skipMessageKeys(
+    int until, [
+    OmemoPublicKey? dhKey,
+  ]) async {
     if (_state.nr + maxSkip < until) {
       return SkippingTooManyKeysError();
     }
@@ -173,7 +175,9 @@ class OmemoDoubleRatchet {
 
       final keyForStorage = dhKey ?? _state.dhr!;
       _skipKeyManager.addSkippedKey(
-          SkippedKey(keyForStorage, currentNr + 1), mk);
+        SkippedKey(keyForStorage, currentNr + 1),
+        mk,
+      );
       currentNr++;
     }
 
@@ -304,9 +308,7 @@ class OmemoDoubleRatchet {
       return Result(InvalidMessageHMACError());
     }
 
-    final mk = await kdfCk(_state.ckr!, kdfCkNextMessageKey);
-    final newCkr = await kdfCk(_state.ckr!, kdfCkNextChainKey);
-    _state = _state.copyWith(ckr: newCkr, nr: _state.nr + 1);
+    final mk = await _advanceReceiveChain();
     return _decrypt(message, header.ciphertext, mk);
   }
 

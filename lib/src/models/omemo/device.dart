@@ -103,8 +103,7 @@ class OmemoDevice {
   /// If PreKey count falls below 25, replenishes to 100 keys per XEP-0384.
   @internal
   Future<OmemoDevice> replaceOnetimePrekey(int id) async {
-    final newOpks = Map<int, OmemoKeyPair>.from(opks);
-    newOpks.remove(id);
+    final newOpks = Map<int, OmemoKeyPair>.from(opks)..remove(id);
 
     // Replenish PreKeys if count falls below minimum
     final targetCount = newOpks.length < 25 ? 100 : newOpks.length + 1;

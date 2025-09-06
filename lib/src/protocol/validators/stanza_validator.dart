@@ -66,6 +66,10 @@ class StanzaValidator {
   static bool _isValidJid(String jid) {
     if (jid.trim().isEmpty) return false;
 
+    // Must contain exactly one @ character
+    final atCount = jid.split('@').length - 1;
+    if (atCount != 1) return false;
+
     // Basic check: must contain @ and have parts before and after
     final atIndex = jid.indexOf('@');
     if (atIndex <= 0 || atIndex >= jid.length - 1) return false;

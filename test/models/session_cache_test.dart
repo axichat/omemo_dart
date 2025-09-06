@@ -57,7 +57,7 @@ void main() {
 
     test('cache size limit is enforced', () {
       // Fill cache to capacity
-      for (int i = 0; i < 3; i++) {
+      for (var i = 0; i < 3; i++) {
         cache.putTest(testKeys[i], testValues[i]);
       }
       expect(cache.testCache.length, equals(3));
@@ -73,9 +73,10 @@ void main() {
 
     test('accessing item prevents eviction (LRU behavior)', () {
       // Fill cache to capacity
-      cache.putTest(testKeys[0], testValues[0]); // oldest
-      cache.putTest(testKeys[1], testValues[1]);
-      cache.putTest(testKeys[2], testValues[2]); // newest
+      cache
+        ..putTest(testKeys[0], testValues[0]) // oldest
+        ..putTest(testKeys[1], testValues[1])
+        ..putTest(testKeys[2], testValues[2]); // newest
 
       // Access the oldest item to make it recently used
       final accessed = cache.getTest(testKeys[0]);
@@ -94,12 +95,12 @@ void main() {
 
     test('least recently used items are evicted first', () {
       // Add items in order
-      cache.putTest(testKeys[0], testValues[0]); // will be LRU
-      cache.putTest(testKeys[1], testValues[1]);
-      cache.putTest(testKeys[2], testValues[2]); // will be MRU
-
-      // Access middle item to change order
-      cache.getTest(testKeys[1]); // testKeys[1] is now MRU
+      cache
+        ..putTest(testKeys[0], testValues[0]) // will be LRU
+        ..putTest(testKeys[1], testValues[1])
+        ..putTest(testKeys[2], testValues[2]) // will be MRU
+        // Access middle item to change order
+        ..getTest(testKeys[1]); // testKeys[1] is now MRU
 
       // Current order (LRU to MRU): testKeys[0], testKeys[2], testKeys[1]
 
@@ -115,13 +116,13 @@ void main() {
 
     test('multiple accesses maintain correct LRU order', () {
       // Fill cache
-      cache.putTest(testKeys[0], testValues[0]);
-      cache.putTest(testKeys[1], testValues[1]);
-      cache.putTest(testKeys[2], testValues[2]);
-
-      // Access items to change LRU order
-      cache.getTest(testKeys[0]); // Move to MRU
-      cache.getTest(testKeys[1]); // Move to MRU
+      cache
+        ..putTest(testKeys[0], testValues[0])
+        ..putTest(testKeys[1], testValues[1])
+        ..putTest(testKeys[2], testValues[2])
+        // Access items to change LRU order
+        ..getTest(testKeys[0]) // Move to MRU
+        ..getTest(testKeys[1]); // Move to MRU
       // Current order (LRU to MRU): testKeys[2], testKeys[0], testKeys[1]
 
       // Add two new items
@@ -157,8 +158,9 @@ void main() {
     });
 
     test('clear empties the cache', () {
-      cache.putTest(testKeys[0], testValues[0]);
-      cache.putTest(testKeys[1], testValues[1]);
+      cache
+        ..putTest(testKeys[0], testValues[0])
+        ..putTest(testKeys[1], testValues[1]);
       expect(cache.testCache.length, equals(2));
 
       cache.clearTest();

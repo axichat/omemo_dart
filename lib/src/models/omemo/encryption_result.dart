@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'package:meta/meta.dart';
 import 'package:omemo_dart/src/models/omemo/errors.dart';
 import 'package:omemo_dart/src/protocol/stanza/encrypted_key.dart';
+import 'package:omemo_dart/src/protocol/xml/omemo_message_builder.dart';
 
 @immutable
 class EncryptionResult {
@@ -10,8 +12,9 @@ class EncryptionResult {
     this.deviceEncryptionErrors,
     this.newRatchets,
     this.replacedRatchets,
-    this.canSend,
-  );
+    this.canSend, {
+    this.isEmptyMessage = false,
+  });
 
   /// The actual message that was encrypted.
   final List<int>? ciphertext;
@@ -33,4 +36,44 @@ class EncryptionResult {
   /// A flag indicating that the message could be sent like that, i.e. we were able
   /// to encrypt to at-least one device per recipient.
   final bool canSend;
+
+  /// A flag indicating this is an empty OMEMO message (heartbeat).
+  final bool isEmptyMessage;
+
+  OmemoMessageBuilder _createBuilder(int senderDeviceId) {
+    final builder = isEmptyMessage
+        ? OmemoMessageBuilder.heartbeat(senderDeviceId)
+        : OmemoMessageBuilder.keyExchange(senderDeviceId);
+
+    for (final entry in encryptedKeys.entries) {
+      builder.withKeysForRecipient(entry.key, entry.value);
+    }
+
+    if (!isEmptyMessage && ciphertext != null) {
+      builder.withPayload(base64.encode(ciphertext!));
+    }
+
+    return builder;
+  }
+
+  /// Builds the XML representation using OmemoMessageBuilder
+  String buildXmlElement(int senderDeviceId) {
+    return _createBuilder(senderDeviceId).buildEncryptedElement();
+  }
+
+  /// Builds a complete message stanza with the encrypted element
+  String buildMessageStanza({
+    required int senderDeviceId,
+    required String fromJid,
+    required String toJid,
+    String? messageId,
+    String messageType = 'chat',
+  }) {
+    return _createBuilder(senderDeviceId).buildMessageStanza(
+      fromJid: fromJid,
+      toJid: toJid,
+      messageId: messageId,
+      messageType: messageType,
+    );
+  }
 }

@@ -23,6 +23,7 @@ import 'package:omemo_dart/src/models/protobuf/schema.pb.dart';
 import 'package:omemo_dart/src/protocol/stanza/bundle.dart';
 import 'package:omemo_dart/src/protocol/stanza/encrypted_key.dart';
 import 'package:omemo_dart/src/protocol/stanza/stanza.dart';
+import 'package:omemo_dart/src/protocol/validators/stanza_validator.dart';
 import 'package:omemo_dart/src/ratchet/double_ratchet/double_ratchet.dart';
 import 'package:omemo_dart/src/services/decryption_service.dart';
 import 'package:omemo_dart/src/services/encryption_service.dart';
@@ -367,6 +368,18 @@ class OmemoManager {
 
   ///
   Future<DecryptionResult> onIncomingStanza(OmemoIncomingStanza stanza) async {
+    // NEW: Validate incoming stanza
+    final validation = StanzaValidator.validateIncoming(stanza);
+    if (!validation.isValid) {
+      return DecryptionResult(
+        null,
+        null,
+        const {},
+        const {},
+        ValidationError(validation.errors.join('; ')),
+      );
+    }
+
     return _ratchetQueue.synchronized(
       [stanza.bareSenderJid],
       () => _onIncomingStanzaImpl(stanza),
@@ -792,6 +805,12 @@ class OmemoManager {
   }
 
   Future<EncryptionResult> onOutgoingStanza(OmemoOutgoingStanza stanza) async {
+    // NEW: Validate outgoing stanza
+    final validation = StanzaValidator.validateOutgoing(stanza);
+    if (!validation.isValid) {
+      throw ArgumentError('Invalid stanza: ${validation.errors.join('; ')}');
+    }
+
     return _ratchetQueue.synchronized(
       stanza.recipientJids,
       () => _onOutgoingStanzaImpl(stanza),
@@ -869,6 +888,7 @@ class OmemoManager {
       ratchetCreationResult.newRatchets,
       ratchetCreationResult.replacedRatchets,
       successfulEncryptions.values.every((n) => n > 0),
+      isEmptyMessage: stanza.payload == null,
     );
   }
 

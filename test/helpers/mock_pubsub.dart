@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:omemo_dart/src/models/omemo/device.dart';
+import 'package:omemo_dart/src/models/omemo/encryption_result.dart';
 import 'package:omemo_dart/src/protocol/stanza/bundle.dart';
 
 /// XEP-0384 Mock PubSub Implementation
@@ -123,10 +124,10 @@ class MockPubSubService {
   }
 
   /// Sends empty OMEMO message
-  Future<void> sendEmptyMessage(dynamic result, String jid) async {
+  Future<void> sendEmptyMessage(EncryptionResult result, String jid) async {
     await Future<void>.delayed(const Duration(milliseconds: 10));
 
-    _emptyMessages.add('$jid:${result?.ciphertext ?? "empty"}');
+    _emptyMessages.add('$jid:${result.ciphertext ?? "empty"}');
   }
 
   /// Configures PubSub node with specific settings

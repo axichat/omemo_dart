@@ -9,5 +9,5 @@ linter:
 
 analyzer:
   exclude:
-    - "lib/src/protobuf/*.dart"
+    - "lib/src/models/protobuf/*.dart"
     - "example/omemo_dart_example.dart"

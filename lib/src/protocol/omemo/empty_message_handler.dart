@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:meta/meta.dart';
 import 'package:omemo_dart/src/protocol/stanza/encrypted_key.dart';
 import 'package:omemo_dart/src/protocol/xml/omemo_message_builder.dart';
 
@@ -127,6 +128,7 @@ enum EmptyMessageType {
 }
 
 /// Represents an empty OMEMO message with its metadata
+@immutable
 class EmptyMessage {
   const EmptyMessage._({
     required this.type,

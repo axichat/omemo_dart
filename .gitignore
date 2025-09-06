@@ -12,3 +12,12 @@ pubspec.lock
 # NixOS
 .direnv
 .envrc
+/MIGRATION.md
+/xep384.html
+/.claude/plans/
+
+# Generated protobuf files
+lib/src/models/protobuf/schema.pb.dart
+lib/src/models/protobuf/schema.pbenum.dart
+lib/src/models/protobuf/schema.pbjson.dart
+lib/src/models/protobuf/schema.pbserver.dart

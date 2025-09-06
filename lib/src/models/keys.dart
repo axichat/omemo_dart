@@ -8,6 +8,7 @@ import 'package:pinenacl/tweetnacl.dart';
 const privateKeyLength = 32;
 const publicKeyLength = 32;
 
+@immutable
 class OmemoPublicKey {
   const OmemoPublicKey(this._pubkey);
 
