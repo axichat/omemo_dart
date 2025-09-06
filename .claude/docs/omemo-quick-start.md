@@ -1,9 +1,23 @@
 # OMEMO Quick Start Guide
 
+> **📖 Documentation Conventions**
+> 
+> - **🏛️ Library Code**: Provided by omemo_dart - no implementation needed  
+> - **👷 Consumer Code**: Must be implemented by your project
+> - **📝 Example Code**: Marked with `// EXAMPLE ONLY - Consumer must implement`
+> - **⚠️ Critical Notes**: Important integration requirements
+> 
+> For complete integration guidance, see:
+> - [Library Boundaries](../CLAUDE.md#library-boundaries) - What library provides vs what you implement
+> - [XMPP Integration Guide](omemo-xmpp-integration.md) - Detailed integration patterns  
+> - [API Reference](omemo-api-reference.md) - Complete callback implementations
+
 ## Minimal Working Example
 
 ```dart
+// Only one import needed - all APIs are exported from the main package
 import 'package:omemo_dart/omemo_dart.dart';
+import 'dart:math' show Random;  // For example helper functions
 
 Future<void> main() async {
   // 1. Create Alice's OMEMO manager
@@ -12,14 +26,17 @@ Future<void> main() async {
   // 2. Create Bob's OMEMO manager
   final bob = await createOmemoManager('bob@example.com');
   
-  // 3. Wire up bundle exchange (normally done via XMPP)
-  await exchangeBundles(alice, bob);
+  // 3. Bundle exchange happens automatically via XMPP callbacks
+  // The callback functions (fetchDeviceListImpl, fetchDeviceBundleImpl) 
+  // handle fetching device lists and bundles when needed.
+  // For this example, we'd set up mock storage:
+  setupMockBundles(alice, bob);
   
   // 4. Alice sends encrypted message to Bob
   final encrypted = await alice.onOutgoingStanza(
     OmemoOutgoingStanza(
       ['bob@example.com'],
-      wrapInSCE('Hello Bob!', 'alice@example.com'),
+      SCEHelper.createEnvelope(content: 'Hello Bob!', from: 'alice@example.com'),
     ),
   );
   
@@ -52,19 +69,87 @@ Future<OmemoManager> createOmemoManager(String jid) async {
   );
 }
 
-// Helper to wrap content in SCE envelope
-String wrapInSCE(String content, String from) {
-  return '''
-<envelope xmlns='urn:xmpp:sce:1'>
-  <content>
-    <body>$content</body>
-  </content>
-  <rpad>${generateRandomString(32)}</rpad>
-  <from jid='$from' />
-  <time stamp='${DateTime.now().toIso8601String()}' />
-</envelope>
-''';
+// EXAMPLE ONLY - Consumer must implement
+// Generate random string for SCE padding (XEP-0420)
+String generateRandomString(int length) {
+  final random = Random.secure();
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  return List.generate(length, (_) => chars[random.nextInt(chars.length)]).join();
 }
+
+// EXAMPLE ONLY - Consumer must implement
+// Standardized SCE envelope helper using consistent pattern
+class SCEHelper {
+  static String createEnvelope({
+    required String content,
+    required String from,
+    String? to,
+    DateTime? timestamp,
+  }) {
+    final buffer = StringBuffer();
+    buffer.write('<envelope xmlns="urn:xmpp:sce:1">');
+    
+    // Content - wrap in <body> for text messages
+    buffer.write('<content><body>$content</body></content>');
+    
+    // Random padding (XEP-0420 requirement)
+    buffer.write('<rpad>${generateRandomString(32)}</rpad>');
+    
+    // From JID
+    buffer.write('<from jid="$from"/>');
+    
+    // To JID (optional)
+    if (to != null) {
+      buffer.write('<to jid="$to"/>');
+    }
+    
+    // Timestamp  
+    final time = (timestamp ?? DateTime.now()).toUtc();
+    buffer.write('<time stamp="${time.toIso8601String()}"/>');
+    
+    buffer.write('</envelope>');
+    return buffer.toString();
+  }
+}
+
+// EXAMPLE ONLY - Consumer must implement
+// Send encrypted OMEMO message via XMPP
+Future<void> sendXMPPMessage(EncryptionResult result) async {
+  if (!result.canSend) {
+    print('Cannot send message: encryption failed');
+    return;
+  }
+  
+  // Build XMPP message stanza
+  // This is where you'd integrate with your XMPP library
+  // Example: Convert EncryptionResult to XML and send via XMPP connection
+  
+  print('Sending OMEMO message with ${result.encryptedKeys.length} recipient(s)');
+  print('Ciphertext length: ${result.ciphertext?.length ?? 0}');
+  
+  // Actual implementation would send via your XMPP connection:
+  // await xmppConnection.sendStanza(buildMessageStanza(result));
+}
+
+// EXAMPLE ONLY - For testing/demo purposes
+// Set up mock bundle storage for demo
+void setupMockBundles(OmemoManager alice, OmemoManager bob) {
+  // In real implementation, device lists and bundles are fetched
+  // via XMPP PubSub through the callback functions passed to OmemoManager.
+  // This demo function simulates having the required data available.
+  
+  // Mock device lists
+  deviceLists['alice@example.com'] = [alice.getDeviceId()];
+  deviceLists['bob@example.com'] = [bob.getDeviceId()];
+  
+  // Mock bundles - in real implementation, these come from XMPP PubSub
+  // bundles['alice@example.com:${alice.getDeviceId()}'] = aliceBundle;
+  // bundles['bob@example.com:${bob.getDeviceId()}'] = bobBundle;
+}
+
+// Mock storage for demo - Consumer must implement persistent storage
+final Map<String, List<int>> deviceLists = {};
+final Map<String, OmemoBundle> bundles = {};
 ```
 
 ## Common Use Cases
@@ -77,7 +162,7 @@ Future<void> firstMessage() async {
   final result = await aliceManager.onOutgoingStanza(
     OmemoOutgoingStanza(
       ['bob@example.com'],
-      wrapInSCE('Hi Bob!', 'alice@example.com'),
+      SCEHelper.createEnvelope(content: 'Hi Bob!', from: 'alice@example.com'),
     ),
   );
   
@@ -102,7 +187,7 @@ Future<void> sendGroupMessage(List<String> recipients, String content) async {
   final result = await manager.onOutgoingStanza(
     OmemoOutgoingStanza(
       recipients,
-      wrapInSCE(content, myJid),
+      SCEHelper.createEnvelope(content: content, from: myJid),
     ),
   );
   
@@ -278,7 +363,10 @@ class OmemoXMPPIntegration {
   
   Future<void> sendEncryptedMessage(String to, String body) async {
     // 1. Prepare envelope
-    final envelope = wrapInSCE(body, connection.fullJid.bare);
+    final envelope = SCEHelper.createEnvelope(
+      content: body,
+      from: connection.fullJid.bare,
+    );
     
     // 2. Encrypt
     final result = await omemoManager.onOutgoingStanza(
@@ -414,12 +502,16 @@ class PersistentOmemoManager {
 
 **Solution:**
 ```dart
-// Ensure device list is fetched
-final devices = await fetchDeviceList(recipientJid);
-if (devices == null || devices.isEmpty) {
-  // Subscribe to device list and wait
-  await subscribeToDeviceList(recipientJid);
-  // Retry after delay
+// EXAMPLE - Use your callback implementations from OmemoManager setup
+Future<void> handleNoDevicesFound(String recipientJid) async {
+  // fetchDeviceList is the callback function you provided to OmemoManager
+  final devices = await yourFetchDeviceListCallback(recipientJid);
+  if (devices == null || devices.isEmpty) {
+    // subscribeToDeviceList is your callback implementation
+    await yourSubscribeToDeviceListCallback(recipientJid);
+    // Retry after delay
+    await Future.delayed(Duration(seconds: 2));
+  }
 }
 ```
 
@@ -427,13 +519,16 @@ if (devices == null || devices.isEmpty) {
 
 **Solution:**
 ```dart
-// Implement retry with exponential backoff
+// EXAMPLE - Implement retry with exponential backoff for your callback
+import 'dart:math' show pow;
+
 Future<OmemoBundle?> fetchBundleWithRetry(String jid, int id) async {
   for (int attempt = 0; attempt < 3; attempt++) {
-    final bundle = await fetchBundle(jid, id);
+    // fetchBundle is your callback implementation
+    final bundle = await yourFetchBundleCallback(jid, id);
     if (bundle != null) return bundle;
     
-    await Future.delayed(Duration(seconds: pow(2, attempt)));
+    await Future.delayed(Duration(seconds: pow(2, attempt).toInt()));
   }
   return null;
 }
@@ -443,11 +538,14 @@ Future<OmemoBundle?> fetchBundleWithRetry(String jid, int id) async {
 
 **Solution:**
 ```dart
-// Message corrupted or tampered
-if (decrypted.error is InvalidMessageHMACError) {
-  // Request message resend
-  // Or mark as corrupted and skip
-  logSecurityEvent('HMAC verification failed from $senderJid');
+// EXAMPLE - Handle HMAC verification failure
+void handleDecryptionError(DecryptionResult decrypted, String senderJid) {
+  // Message corrupted or tampered
+  if (decrypted.error is InvalidMessageHMACError) {
+    // Request message resend
+    // Or mark as corrupted and skip
+    logSecurityEvent('HMAC verification failed from $senderJid');
+  }
 }
 ```
 
@@ -455,13 +553,17 @@ if (decrypted.error is InvalidMessageHMACError) {
 
 **Solution:**
 ```dart
-// Handle message reordering
-if (decrypted.error is SkippingTooManyKeysError) {
-  // Messages severely out of order
-  // Consider requesting missing messages via MAM
-  // Or reset ratchet with new key exchange
-  await manager.removeRatchet(RatchetMapKey(senderJid, deviceId));
-  await manager.sendOmemoHeartbeat(senderJid);
+// EXAMPLE - Handle message reordering
+Future<void> handleSkippedKeys(DecryptionResult decrypted, OmemoManager manager, 
+                              String senderJid, int deviceId) async {
+  // Handle message reordering
+  if (decrypted.error is SkippingTooManyKeysError) {
+    // Messages severely out of order
+    // Consider requesting missing messages via MAM
+    // Or reset ratchet with new key exchange
+    await manager.removeRatchet(RatchetMapKey(senderJid, deviceId));
+    await manager.sendOmemoHeartbeat(senderJid);
+  }
 }
 ```
 
@@ -477,3 +579,24 @@ if (decrypted.error is SkippingTooManyKeysError) {
 8. **Implement proper logging** - For debugging issues
 9. **Test with multiple devices** - Ensure multi-device support works
 10. **Follow XEP-0384 requirements** - Minimum 25 OPKs, proper bundle format
+
+## Next Steps
+
+After completing this quick start guide, continue your integration with:
+
+### **🔧 Production Integration**
+- **[XMPP Integration Guide](omemo-xmpp-integration.md)** - Connect with real XMPP libraries (moxxmpp, xmpp_stone)
+- **[Implementation Templates](.claude/resources/implementation-templates.md)** - Complete callback implementations 
+- **[Persistence Guide](omemo-persistence.md)** - SQLite, Hive, and other storage backends
+
+### **📚 Advanced Topics**
+- **[API Reference](omemo-api-reference.md)** - Complete method documentation and error handling
+- **[Migration Guide](../MIGRATION_GUIDE.md)** - Upgrading from previous versions
+- **[Testing Resources](.claude/resources/testing-resources.md)** - Unit tests and integration patterns
+
+### **🔍 Troubleshooting**
+- **[Troubleshooting Guide](.claude/resources/troubleshooting-guide.md)** - Common issues and solutions
+- **[Integration Checklist](.claude/resources/integration-checklist.md)** - Step-by-step deployment guide
+
+### **🚀 Ready for Production?**
+Use the **[Integration Checklist](.claude/resources/integration-checklist.md)** to ensure you've implemented all required components before deploying.

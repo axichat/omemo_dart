@@ -169,6 +169,27 @@ These are used internally by `OmemoManager` and don't require direct interaction
 - `OmemoIncomingStanzaBuilder` - Builds incoming stanzas
 - `OmemoOutgoingStanzaBuilder` - Builds outgoing stanzas
 
+## Important: Simplified Imports in v0.7.0
+
+**🎉 Good News:** In v0.7.0, all public APIs are exported from the main `omemo_dart.dart` file. You should **only** import:
+
+```dart
+import 'package:omemo_dart/omemo_dart.dart';
+```
+
+This single import gives you access to:
+- `OmemoManager`
+- `OmemoDevice` 
+- `OmemoIncomingStanza` and `OmemoOutgoingStanza`
+- `EncryptionResult` and `DecryptionResult`
+- All trust managers (`BlindTrustBeforeVerificationTrustManager`, `AlwaysTrustingTrustManager`, `NeverTrustingTrustManager`)
+- All error types
+- All required types and callbacks
+- `StanzaValidator` and `StanzaValidationResult` for manual validation
+- All constants and helper functions
+
+**You should NOT import from `/src/` paths anymore** - everything you need is exported from the main package.
+
 ## Step-by-Step Migration
 
 ### Step 1: Update pubspec.yaml
@@ -179,14 +200,36 @@ dependencies:
     version: ^0.7.0
 ```
 
-### Step 2: Update All Import Statements
+### Step 2: Simplify Your Imports (RECOMMENDED)
 
-Use these commands to find and update imports:
+The best approach is to replace ALL omemo_dart imports with a single import:
 
 ```bash
 # Find all OMEMO imports in your codebase
-grep -r "import 'package:omemo_dart/src/" --include="*.dart" .
+grep -r "import 'package:omemo_dart/" --include="*.dart" .
 
+# Replace ALL omemo_dart imports with the single main import
+# Simply replace every import that starts with 'package:omemo_dart/' 
+# with just 'package:omemo_dart/omemo_dart.dart'
+```
+
+**Recommended approach:** Manually update your imports to:
+```dart
+// Remove all these:
+// import 'package:omemo_dart/src/omemo/omemo.dart';
+// import 'package:omemo_dart/src/omemo/stanza.dart';
+// import 'package:omemo_dart/src/trust/btbv.dart';
+// ... etc
+
+// Replace with just:
+import 'package:omemo_dart/omemo_dart.dart';
+```
+
+**Alternative (if you must use internal paths during migration):**
+
+If you need to gradually migrate, you can update the internal paths:
+
+```bash
 # Update imports using sed (backup your files first!)
 # Example for macOS:
 find . -name "*.dart" -type f -exec sed -i '' \
@@ -202,6 +245,8 @@ find . -name "*.dart" -type f -exec sed -i '' \
   -e "s|'package:omemo_dart/src/x3dh/x3dh.dart'|'package:omemo_dart/src/crypto/x3dh/x3dh.dart'|g" \
   {} +
 ```
+
+But remember: **the goal is to use only `import 'package:omemo_dart/omemo_dart.dart';`**
 
 ### Step 3: Update OmemoStanza Usage
 
@@ -328,7 +373,7 @@ Protection against timing attacks:
 import 'package:omemo_dart/src/utils/list_utils.dart';
 
 // Constant-time comparison for cryptographic operations
-final isEqual = constantTimeListsEqual(hmac1, hmac2);
+final isEqual = listsEqual(hmac1, hmac2);
 ```
 
 ### 5. Better Error Types
@@ -410,13 +455,11 @@ Future<void> sendMessage() async {
 }
 ```
 
-### After (v0.7.0)
+### After (v0.7.0) - RECOMMENDED
 
 ```dart
+// Import ONLY from the main package - all APIs are exported
 import 'package:omemo_dart/omemo_dart.dart';
-import 'package:omemo_dart/src/core/manager.dart';
-import 'package:omemo_dart/src/protocol/stanza/stanza.dart';
-import 'package:omemo_dart/src/trust/implementations/btbv.dart';
 
 Future<void> sendMessage() async {
   final manager = OmemoManager(
@@ -440,6 +483,19 @@ Future<void> sendMessage() async {
     );
   }
 }
+```
+
+### After (v0.7.0) - If using internal imports during migration
+
+```dart
+// These imports work but are NOT RECOMMENDED
+// Prefer importing everything from omemo_dart.dart
+import 'package:omemo_dart/omemo_dart.dart';
+import 'package:omemo_dart/src/core/manager.dart';
+import 'package:omemo_dart/src/protocol/stanza/stanza.dart';
+import 'package:omemo_dart/src/trust/implementations/btbv.dart';
+
+// ... same code as above
 ```
 
 ## Verification Checklist
@@ -476,6 +532,82 @@ If you need to rollback to v0.6.0:
    dart pub get
    ```
 
+## Delegation Clarifications
+
+### Understanding Library vs Consumer Boundaries
+
+One of the most significant clarifications in v0.7.0 is the clear distinction between what the omemo_dart library provides versus what consuming projects must implement. This addresses confusion that existed in previous versions.
+
+### Example Functions Were Never Library APIs
+
+**Important:** Several functions referenced in documentation were always intended as examples, not library-provided APIs. If your v0.6.0 code relied on these functions, you need to implement them in your project:
+
+```dart
+// These were NEVER part of the library - they were examples
+generateRandomString(int length)      // Generate random padding
+sendXMPPMessage(EncryptionResult)     // Send via XMPP
+exchangeBundles(manager1, manager2)   // Bundle exchange helper
+_generateRandomPadding()              // SCE padding generation
+```
+
+### Migration Checklist for Documentation References
+
+If you used documentation examples directly in your v0.6.0 code, check for these common issues:
+
+- [ ] **generateRandomString()** - Implement your own random string generator
+- [ ] **sendXMPPMessage()** - Integrate with your XMPP library  
+- [ ] **exchangeBundles()** - Use the callback functions provided to OmemoManager
+- [ ] **SCE envelope construction** - Use SCEHelper pattern or implement your own
+- [ ] **XMPP stanza building** - Integrate with your specific XMPP library
+
+### Clear Library Boundaries in v0.7.0
+
+✅ **What omemo_dart v0.7.0 provides:**
+- All encryption/decryption operations
+- Device identity management  
+- Trust management (BTBV included)
+- Validation and error handling
+- Convenience XML building methods
+
+❌ **What you must still implement:**
+- XMPP communication (PubSub, stanza sending)
+- Persistence layer (optional but recommended)
+- SCE envelope construction for your content
+- Integration with your specific XMPP library
+- UI components and user interactions
+
+### Common Confusion Points Resolved
+
+1. **"Why can't I find generateRandomString()?"**
+   - This was never a library function - it was documentation example code
+   - Implement your own using `dart:math` Random class
+
+2. **"Bundle exchange isn't working"**
+   - Bundle exchange happens through the callback functions you provide to OmemoManager
+   - The library fetches bundles via your `fetchDeviceBundleImpl` callback
+
+3. **"XMPP integration is complex"**
+   - The library only handles OMEMO encryption - XMPP transport is your responsibility
+   - Use the callback pattern to connect library operations to your XMPP client
+
+4. **"Where is the SCE helper?"**
+   - SCE envelope construction is your responsibility as it depends on your content
+   - The documentation provides complete examples you can adapt
+
+### Migration Assistance
+
+If your v0.6.0 code fails with "undefined function" errors after upgrading:
+
+1. **Check if it's an example function** - Look for it in the [documentation examples](.claude/docs/)
+2. **Implement the function** - Copy the example implementation to your project  
+3. **Mark as your code** - Add comments indicating it's your implementation
+4. **Integrate properly** - Connect to your XMPP library and storage systems
+
+For detailed implementation guidance, see:
+- [Library Boundaries](CLAUDE.md#library-boundaries) - Complete breakdown of responsibilities
+- [Quick Start Guide](.claude/docs/omemo-quick-start.md) - Working integration examples
+- [XMPP Integration Guide](.claude/docs/omemo-xmpp-integration.md) - Detailed integration patterns
+
 ## Benefits of Upgrading
 
 The v0.7.0 architecture provides:
@@ -485,6 +617,7 @@ The v0.7.0 architecture provides:
 - **Improved compliance** - Better XEP-0384 adherence
 - **Cleaner code** - Logical organization of components
 - **Future-proof** - Easier to extend and modify
+- **Clear boundaries** - Explicit distinction between library and consumer code
 
 ## Support
 

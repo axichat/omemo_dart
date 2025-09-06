@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:logging/logging.dart';
 import 'package:moxlib/moxlib.dart';
 import 'package:omemo_dart/src/common/constants.dart';
 import 'package:omemo_dart/src/crypto/crypto.dart';
@@ -12,6 +13,8 @@ import 'package:omemo_dart/src/protocol/omemo/empty_message_handler.dart';
 class DecryptionService {
   const DecryptionService();
 
+  static final Logger _log = Logger('DecryptionService');
+
   /// Decrypts and verifies HMAC of the message
   Future<Result<OmemoError, String?>> decryptAndVerifyHmac(
     List<int>? ciphertext,
@@ -22,9 +25,10 @@ class DecryptionService {
       // Validate empty message format - key should be 32 zero bytes + HMAC
       final key = keyAndHmac.sublist(0, 32);
       if (!EmptyMessageHandler.isValidEmptyPayload(Uint8List.fromList(key))) {
-        // Log warning about invalid empty message format but don't fail
-        // This provides backwards compatibility
-        // TODO: Consider making this an error in future versions
+        _log.warning('Received empty OMEMO message with invalid format. '
+            'Expected 32 zero bytes but got different content. '
+            'Processing anyway for backwards compatibility.');
+        // TODO(omemo): Consider making this an error in future versions
       }
       return const Result(null);
     }

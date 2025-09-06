@@ -23,16 +23,3 @@ bool listsEqual<T>(List<T> a, List<T> b) {
   }
   return result == 0;
 }
-
-/// Constant-time comparison specifically for byte arrays.
-/// This should be used for all cryptographic comparisons like
-/// HMAC verification and signature validation to prevent timing attacks.
-bool constantTimeListsEqual<T>(List<T> a, List<T> b) {
-  if (a.length != b.length) return false;
-
-  var result = 0;
-  for (var i = 0; i < a.length; i++) {
-    result |= a[i] == b[i] ? 0 : 1;
-  }
-  return result == 0;
-}

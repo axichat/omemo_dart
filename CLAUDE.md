@@ -50,13 +50,14 @@ This library includes several enhancements beyond the core OMEMO specification:
 Comprehensive validation of incoming and outgoing stanzas with detailed error reporting:
 
 ```dart
-import 'package:omemo_dart/src/protocol/validators/stanza_validator.dart';
+// All classes available from main import
+import 'package:omemo_dart/omemo_dart.dart';
 
-// Automatic validation in OmemoManager
+// Automatic validation in OmemoManager (happens internally)
 final result = await manager.onOutgoingStanza(stanza);
 // ValidationError automatically returned if stanza is invalid
 
-// Manual validation if needed
+// Manual validation if needed (StanzaValidator is exported)
 final validation = StanzaValidator.validateOutgoing(stanza);
 if (!validation.isValid) {
   print('Stanza errors: ${validation.errors}');
@@ -107,7 +108,7 @@ Protection against timing attacks and enhanced error handling:
 import 'package:omemo_dart/src/utils/list_utils.dart';
 
 // For cryptographic operations - prevents timing attacks
-final isEqual = constantTimeListsEqual(hmac1, hmac2);
+final isEqual = listsEqual(hmac1, hmac2);
 
 // Enhanced BTBV trust manager with better error handling
 final trustManager = BlindTrustBeforeVerificationTrustManager();
@@ -129,12 +130,22 @@ class ValidationError extends OmemoError {
 
 ## Quick Start
 
+### Import Statement
+
+**Important:** All public APIs are exported from the main package. You only need:
+
+```dart
+import 'package:omemo_dart/omemo_dart.dart';
+```
+
+This single import provides access to all classes, functions, and types. **Never import from `/src/` paths.**
+
 ### 1. Device Initialization
 
 Every OMEMO client needs a device identity:
 
 ```dart
-import 'package:omemo_dart/omemo_dart.dart';
+// No other imports needed - everything is in omemo_dart.dart
 
 // Generate a new device with 100 One-time Prekeys (OPKs)
 final device = await OmemoDevice.generateNewDevice(
@@ -216,6 +227,335 @@ if (decrypted.error == null) {
   // Handle decryption error
 }
 ```
+
+## Library Boundaries
+
+### Understanding What the Library Provides vs. What You Must Implement
+
+This section clarifies the critical distinction between **omemo_dart library APIs** and **consumer implementation requirements**. Understanding these boundaries is essential for successful integration.
+
+> **⚠️ Important**: This library provides OMEMO encryption/decryption functionality, but **does not** include XMPP communication, persistence, or UI components. These must be implemented by your consuming project.
+
+### 🏛️ Library Provides
+
+The `omemo_dart` library includes all core OMEMO functionality:
+
+#### Core Encryption Components
+```dart
+// All provided by omemo_dart - no implementation needed
+import 'package:omemo_dart/omemo_dart.dart';
+
+// Main manager for all OMEMO operations
+final manager = OmemoManager(/* your callbacks */);
+
+// Device identity management
+final device = await OmemoDevice.generateNewDevice('alice@example.com');
+
+// Encryption/decryption
+final encrypted = await manager.onOutgoingStanza(stanza);
+final decrypted = await manager.onIncomingStanza(stanza);
+
+// Trust management (with built-in BTBV manager)
+final trustManager = BlindTrustBeforeVerificationTrustManager();
+
+// Validation and error handling
+final validation = StanzaValidator.validateOutgoing(stanza);
+
+// Convenience XML building
+final xmlStanza = result.buildMessageStanza(fromJid: 'alice@example.com', toJid: 'bob@example.com');
+```
+
+#### Complete Library API Surface
+- **OmemoManager**: All encryption/decryption operations
+- **OmemoDevice**: Device identity generation and management
+- **BlindTrustBeforeVerificationTrustManager**: Default trust implementation
+- **All Result Types**: `EncryptionResult`, `DecryptionResult`, error types
+- **All Stanza Types**: `OmemoOutgoingStanza`, `OmemoIncomingStanza`, `EncryptedKey`
+- **Validation**: `StanzaValidator` for input validation
+- **Bundle Types**: `OmemoBundle`, `OmemoKeyPair` for device key management
+- **Error Types**: All `OmemoError` subclasses with detailed error information
+- **Utility Functions**: Cryptographic helpers and XML building methods
+
+### 👷 Consumer Must Implement
+
+Your consuming project **must** provide these integration components:
+
+#### 1. XMPP Communication Layer
+
+**Required callback functions** that connect omemo_dart to your XMPP library:
+
+```dart
+// CONSUMER IMPLEMENTATION - connect to your XMPP library
+Future<void> sendEmptyOmemoMessageImpl(EncryptionResult result, String recipientJid) async {
+  // Build XMPP stanza from EncryptionResult and send via your XMPP client
+  final xmlStanza = result.buildMessageStanza(
+    fromJid: myJid,
+    toJid: recipientJid,
+    messageId: generateMessageId(),
+  );
+  await xmppClient.sendStanza(xmlStanza);
+}
+
+Future<List<int>?> fetchDeviceListImpl(String jid) async {
+  // Query PubSub node 'urn:xmpp:omemo:2:devices' via your XMPP client
+  final iq = await xmppClient.queryPubSub(jid, 'urn:xmpp:omemo:2:devices');
+  return parseDeviceListFromXML(iq);
+}
+
+Future<OmemoBundle?> fetchDeviceBundleImpl(String jid, int deviceId) async {
+  // Query PubSub node 'urn:xmpp:omemo:2:bundles:$deviceId' via your XMPP client  
+  final iq = await xmppClient.queryPubSub(jid, 'urn:xmpp:omemo:2:bundles:$deviceId');
+  return OmemoBundle.fromXML(iq);
+}
+
+Future<void> subscribeToDeviceListNodeImpl(String jid) async {
+  // Subscribe to device list updates via PubSub
+  await xmppClient.subscribeToPubSub(jid, 'urn:xmpp:omemo:2:devices');
+}
+
+Future<void> publishDeviceBundleImpl(OmemoDevice device) async {
+  // Publish device bundle to your own PubSub node
+  final bundle = await device.toBundle();
+  await xmppClient.publishToPubSub('urn:xmpp:omemo:2:bundles:${device.id}', bundle.toXML());
+}
+```
+
+#### 2. Persistence Layer (Optional but Recommended)
+
+**Optional callback functions** for persistent storage:
+
+```dart
+// CONSUMER IMPLEMENTATION - integrate with your storage solution
+Future<void> commitRatchetsImpl(List<OmemoRatchetData> ratchets) async {
+  // Save ratchet sessions to SQLite/Hive/File storage
+  for (final ratchet in ratchets) {
+    await database.saveRatchet(ratchet.jid, ratchet.deviceId, ratchet.serialize());
+  }
+}
+
+Future<void> commitDeviceListImpl(String jid, List<int> devices) async {
+  // Save known device list for JID
+  await database.saveDeviceList(jid, devices);
+}
+
+Future<OmemoDataPackage?> loadRatchetsImpl(String jid) async {
+  // Load all ratchet sessions for a JID from storage
+  final ratchetData = await database.loadRatchetsForJid(jid);
+  return OmemoDataPackage.fromSerialized(ratchetData);
+}
+```
+
+#### 3. SCE Envelope Construction
+
+**Consumer responsibility** to build XEP-0420 Stanza Content Encryption envelopes:
+
+```dart
+// CONSUMER IMPLEMENTATION - build SCE envelopes for your message content
+// Standardized SCE Helper (consistent across all documentation)
+class SCEHelper {
+  static String createEnvelope({
+    required String content,
+    required String from,
+    String? to,
+    DateTime? timestamp,
+  }) {
+    final buffer = StringBuffer();
+    buffer.write('<envelope xmlns="urn:xmpp:sce:1">');
+    
+    // Content - wrap in <body> for text messages
+    buffer.write('<content><body>$content</body></content>');
+    
+    // Random padding (XEP-0420 requirement)
+    buffer.write('<rpad>${generateRandomPadding()}</rpad>');
+    
+    // From JID
+    buffer.write('<from jid="$from"/>');
+    
+    // To JID (optional)
+    if (to != null) {
+      buffer.write('<to jid="$to"/>');
+    }
+    
+    // Timestamp
+    final time = timestamp ?? DateTime.now().toUtc();
+    buffer.write('<time stamp="${time.toIso8601String()}"/>');
+    
+    buffer.write('</envelope>');
+    return buffer.toString();
+  }
+}
+
+// Helper function you must implement
+String generateRandomPadding() {
+  final random = Random.secure();
+  final length = 16 + random.nextInt(185); // 16-200 characters (XEP-0420 recommendation)
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  return List.generate(length, (index) => chars[random.nextInt(chars.length)]).join();
+}
+```
+
+#### 4. Message Integration Flow
+
+**Consumer responsibility** to integrate OMEMO into your message handling:
+
+```dart
+// CONSUMER IMPLEMENTATION - integrate with your message sending
+Future<void> sendEncryptedMessage(String toJid, String messageBody) async {
+  // 1. Build SCE envelope (your responsibility)
+  final envelope = SCEHelper.createEnvelope(
+    content: messageBody,
+    from: myJid,
+    to: toJid, // Optional recipient JID
+  );
+  
+  // 2. Encrypt using library (library provides this)
+  final result = await omemoManager.onOutgoingStanza(
+    OmemoOutgoingStanza([toJid], envelope),
+  );
+  
+  // 3. Handle result and send via XMPP (your responsibility)
+  if (result.canSend) {
+    final xmlStanza = result.buildMessageStanza(
+      fromJid: myJid,
+      toJid: toJid,
+      messageId: generateMessageId(),
+    );
+    await xmppClient.sendStanza(xmlStanza);
+  } else {
+    // Handle encryption errors
+    for (final error in result.deviceEncryptionErrors.values.expand((e) => e)) {
+      print('Encryption failed: ${error.error}');
+    }
+  }
+}
+
+// CONSUMER IMPLEMENTATION - integrate with your message receiving
+Future<void> handleIncomingMessage(XMPPMessage message) async {
+  if (message.hasOMEMOEncryption) {
+    // Extract OMEMO data from XMPP stanza (your responsibility)
+    final encryptedKeys = extractEncryptedKeys(message.xml);
+    final payload = extractPayload(message.xml);
+    final senderDeviceId = extractSenderDeviceId(message.xml);
+    
+    // Decrypt using library (library provides this)
+    final result = await omemoManager.onIncomingStanza(
+      OmemoIncomingStanza(message.from, senderDeviceId, encryptedKeys, payload, false),
+    );
+    
+    // Process decrypted content (your responsibility)
+    if (result.error == null && result.payload != null) {
+      final plaintext = extractContentFromSCE(result.payload!);
+      await displayMessage(message.from, plaintext);
+    } else {
+      print('Decryption failed: ${result.error}');
+    }
+  }
+}
+```
+
+### 📝 Example Helpers
+
+The library documentation includes **example implementations** that are **NOT part of the library**:
+
+> **🚨 Critical**: These are examples only. You must implement these functions in your consuming project.
+
+```dart
+// EXAMPLE ONLY - Consumer must implement
+String generateRandomString(int length) {
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  final random = Random.secure();
+  return List.generate(length, (index) => chars[random.nextInt(chars.length)]).join();
+}
+
+// EXAMPLE ONLY - Consumer must implement  
+Future<void> sendXMPPMessage(EncryptionResult result) async {
+  // This is just an example - integrate with your actual XMPP client
+  final stanza = result.buildMessageStanza(
+    fromJid: 'alice@example.com',
+    toJid: 'bob@example.com',
+    messageId: 'msg-123',
+  );
+  // Send stanza via your XMPP library
+}
+
+// EXAMPLE ONLY - Consumer must implement
+Future<void> setupMockBundles(OmemoManager alice, OmemoManager bob) async {
+  // Example of how to exchange bundles for testing
+  final aliceDevice = await alice.getDevice();
+  final bobDevice = await bob.getDevice();
+  final aliceBundle = await aliceDevice.toBundle();
+  final bobBundle = await bobDevice.toBundle();
+  // Exchange bundles through your bundle fetching mechanism
+}
+```
+
+### Integration Flow Summary
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                   Your Application                       │
+│                                                         │
+│  ┌─────────────────┐    ┌─────────────────────────────┐  │
+│  │   XMPP Client   │    │     omemo_dart Library      │  │
+│  │  (You provide)  │◄──►│    (Library provides)       │  │
+│  └─────────────────┘    └─────────────────────────────┘  │
+│           │                        │                     │
+│  ┌─────────────────┐    ┌─────────────────────────────┐  │
+│  │   Persistence   │    │      Trust Manager          │  │
+│  │  (You provide)  │◄──►│    (Library provides)       │  │
+│  └─────────────────┘    └─────────────────────────────┘  │
+│                                                         │
+│  Consumer Responsibilities:     Library Responsibilities: │
+│  • XMPP communication         • OMEMO encryption        │
+│  • SCE envelope building       • Key management         │  
+│  • Persistence (optional)      • Trust decisions        │
+│  • UI integration              • XML building helpers   │
+│  • Bundle fetching/publishing  • Validation & errors    │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Quick Integration Checklist
+
+**Before you begin:**
+- [ ] Choose your XMPP library (moxxmpp, xmpp_stone, etc.)
+- [ ] Choose your persistence solution (SQLite, Hive, etc.)
+- [ ] Understand SCE envelope requirements (XEP-0420)
+
+**Required implementations:**
+- [ ] `sendEmptyOmemoMessageImpl` - Send heartbeats via XMPP
+- [ ] `fetchDeviceListImpl` - Query device lists via PubSub  
+- [ ] `fetchDeviceBundleImpl` - Query device bundles via PubSub
+- [ ] `subscribeToDeviceListNodeImpl` - Subscribe to device list updates
+- [ ] `publishDeviceBundleImpl` - Publish your device bundle
+- [ ] SCE envelope construction for your message content
+- [ ] Message integration (encrypt outgoing, decrypt incoming)
+
+**Optional but recommended:**
+- [ ] Persistence callbacks for session/device storage
+- [ ] Custom trust manager (if not using BTBV)
+- [ ] Error handling and retry logic
+
+### Common Integration Mistakes
+
+1. **🚫 Importing from /src/ paths** 
+   - Use only `import 'package:omemo_dart/omemo_dart.dart';`
+
+2. **🚫 Expecting library to handle XMPP communication**
+   - Library only provides encryption - you handle XMPP transport
+
+3. **🚫 Not implementing required callbacks**
+   - All callback functions must be implemented for proper operation
+
+4. **🚫 Missing SCE envelope construction**
+   - Library doesn't build message content - you must create XEP-0420 envelopes
+
+5. **🚫 Ignoring validation errors**
+   - Always handle `ValidationError` types returned by the library
+
+For detailed integration examples, see:
+- [Quick Start Guide](.claude/docs/omemo-quick-start.md)
+- [XMPP Integration Guide](.claude/docs/omemo-xmpp-integration.md)
+- [Persistence Guide](.claude/docs/omemo-persistence.md)
 
 ## Core Classes Reference
 
@@ -342,24 +682,29 @@ class EncryptedKey {
 
 ```dart
 // Send empty OMEMO message (heartbeat)
+// See implementation example: sendEmptyOmemoMessageImpl (line 289)
 typedef SendEmptyOmemoMessageFunction = Future<void> Function(
   EncryptionResult result,
   String recipientJid,
 );
 
-// Fetch device list for JID
+// Fetch device list for JID  
+// See implementation example: fetchDeviceListImpl (line 299)
 typedef FetchDeviceListFunction = Future<List<int>?> Function(String jid);
 
 // Fetch device bundle
+// See implementation example: fetchDeviceBundleImpl (line 305)
 typedef FetchDeviceBundleFunction = Future<OmemoBundle?> Function(
   String jid,
   int id,
 );
 
 // Subscribe to device list updates
+// See implementation example: subscribeToDeviceListNodeImpl (line 311)
 typedef DeviceListSubscribeFunction = Future<void> Function(String jid);
 
 // Publish own device bundle
+// See implementation example: publishDeviceBundleImpl (line 316)
 typedef PublishDeviceBundleFunction = Future<void> Function(OmemoDevice device);
 ```
 
@@ -367,25 +712,30 @@ typedef PublishDeviceBundleFunction = Future<void> Function(OmemoDevice device);
 
 ```dart
 // Commit ratchets to storage
+// See implementation example: commitRatchetsImpl (line 329)
 typedef CommitRatchetsCallback = Future<void> Function(
   List<OmemoRatchetData> ratchets,
 );
 
 // Commit device list
+// See implementation example: commitDeviceListImpl (line 336)
 typedef CommitDeviceListCallback = Future<void> Function(
   String jid,
   List<int> devices,
 );
 
 // Commit device updates
+// See implementation template: .claude/resources/implementation-templates.md
 typedef CommitDeviceCallback = Future<void> Function(OmemoDevice device);
 
 // Remove ratchets
+// See implementation template: .claude/resources/implementation-templates.md
 typedef RemoveRatchetsFunction = Future<void> Function(
   List<RatchetMapKey> ratchets,
 );
 
 // Load ratchets for JID
+// See implementation example: loadRatchetsImpl (line 341)
 typedef LoadRatchetsCallback = Future<OmemoDataPackage?> Function(String jid);
 ```
 
@@ -441,6 +791,8 @@ class MyTrustManager extends TrustManager {
 ```
 
 ## Error Handling
+
+> **📚 For comprehensive troubleshooting guidance, see:** [Troubleshooting Guide](.claude/resources/troubleshooting-guide.md)
 
 ### Error Types
 
@@ -632,7 +984,7 @@ CREATE TABLE trust (
   ```dart
   // Use constant-time comparison for cryptographic values
   import 'package:omemo_dart/src/utils/list_utils.dart';
-  final isValid = constantTimeListsEqual(computedHmac, receivedHmac);
+  final isValid = listsEqual(computedHmac, receivedHmac);
   ```
 
 ## Performance Optimization

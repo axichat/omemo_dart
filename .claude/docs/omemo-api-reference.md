@@ -1,5 +1,18 @@
 # OMEMO Dart API Reference
 
+> **📖 API Documentation Format**
+>
+> This reference follows standardized conventions:
+> - **🏛️ Library APIs**: Complete function signatures and usage examples
+> - **👷 Consumer Requirements**: Implementation templates and integration notes
+> - **📝 Complete Examples**: Working code for all integration points  
+> - **⚠️ Critical Notes**: Essential requirements for proper OMEMO operation
+>
+> Quick Navigation:
+> - [Quick Start Guide](omemo-quick-start.md) - Getting started with basic examples
+> - [XMPP Integration](omemo-xmpp-integration.md) - Detailed integration patterns
+> - [Library Boundaries](../CLAUDE.md#library-boundaries) - Understanding what's provided vs required
+
 ## Core Classes
 
 ### OmemoManager
@@ -732,33 +745,197 @@ class DeviceFingerprint {
 #### Required Callbacks
 
 ```dart
-// Send empty OMEMO message
+// Send empty OMEMO message (heartbeat)
+// Purpose: Establish OMEMO sessions without visible messages
 typedef SendEmptyOmemoMessageFunction = Future<void> Function(
   EncryptionResult result,
   String recipientJid,
 );
 
-// Fetch device list
+// Fetch device list from PubSub
+// Purpose: Discover OMEMO-capable devices for a JID
 typedef FetchDeviceListFunction = Future<List<int>?> Function(
   String jid,
 );
 
-// Fetch device bundle
+// Fetch device bundle from PubSub
+// Purpose: Get cryptographic keys for session establishment
 typedef FetchDeviceBundleFunction = Future<OmemoBundle?> Function(
   String jid,
   int id,
 );
 
-// Subscribe to device list
+// Subscribe to device list updates via PubSub
+// Purpose: Receive notifications when contacts add/remove devices
 typedef DeviceListSubscribeFunction = Future<void> Function(
   String jid,
 );
 
-// Publish device bundle
+// Publish own device bundle to PubSub
+// Purpose: Make your device's keys available to contacts
 typedef PublishDeviceBundleFunction = Future<void> Function(
   OmemoDevice device,
 );
 ```
+
+#### Complete Callback Implementation Templates
+
+##### SendEmptyOmemoMessageFunction Template
+```dart
+// CONSUMER IMPLEMENTATION - integrate with your XMPP client
+Future<void> sendEmptyOmemoMessageImpl(
+  EncryptionResult result, 
+  String recipientJid,
+) async {
+  try {
+    // Build message stanza using library convenience method
+    final stanza = result.buildMessageStanza(
+      fromJid: myJid,
+      toJid: recipientJid,
+      messageId: generateMessageId(),
+      messageType: 'chat',
+    );
+    
+    // Send via your XMPP client
+    await xmppClient.sendStanza(stanza);
+    
+  } catch (e) {
+    // Handle network errors, authentication failures, etc.
+    logger.warning('Failed to send empty OMEMO message to $recipientJid: $e');
+    // Consider implementing exponential backoff retry
+    rethrow;
+  }
+}
+```
+
+##### FetchDeviceListFunction Template  
+```dart
+// CONSUMER IMPLEMENTATION - query PubSub for device lists
+Future<List<int>?> fetchDeviceListImpl(String jid) async {
+  try {
+    // Query PubSub node for device list
+    final iq = await xmppClient.queryPubSub(
+      jid, 
+      'urn:xmpp:omemo:2:devices',
+    );
+    
+    // Parse device IDs from XML response
+    final devices = <int>[];
+    final deviceElements = iq.findAllElements('device');
+    for (final element in deviceElements) {
+      final id = int.tryParse(element.getAttribute('id') ?? '');
+      if (id != null) devices.add(id);
+    }
+    
+    return devices.isNotEmpty ? devices : null;
+    
+  } on PubSubException catch (e) {
+    // Handle PubSub-specific errors
+    if (e.condition == 'item-not-found') {
+      return null; // No device list published yet
+    }
+    logger.warning('PubSub error fetching device list for $jid: $e');
+    rethrow;
+  } catch (e) {
+    // Handle network errors, timeouts, etc.
+    logger.warning('Failed to fetch device list for $jid: $e');
+    return null; // Allow graceful degradation
+  }
+}
+```
+
+##### FetchDeviceBundleFunction Template
+```dart
+// CONSUMER IMPLEMENTATION - query PubSub for device bundles  
+Future<OmemoBundle?> fetchDeviceBundleImpl(String jid, int deviceId) async {
+  try {
+    // Query specific device bundle
+    final iq = await xmppClient.queryPubSub(
+      jid,
+      'urn:xmpp:omemo:2:bundles:$deviceId',
+    );
+    
+    // Parse bundle using library helper
+    return OmemoBundle.fromXML(iq.findElements('bundle').first);
+    
+  } on PubSubException catch (e) {
+    if (e.condition == 'item-not-found') {
+      logger.info('Bundle not found for $jid:$deviceId (device offline?)');
+      return null;
+    }
+    logger.warning('PubSub error fetching bundle for $jid:$deviceId: $e');
+    return null;
+  } catch (e) {
+    logger.warning('Failed to fetch bundle for $jid:$deviceId: $e');
+    return null;
+  }
+}
+```
+
+##### DeviceListSubscribeFunction Template
+```dart
+// CONSUMER IMPLEMENTATION - subscribe to device list updates
+Future<void> subscribeToDeviceListNodeImpl(String jid) async {
+  try {
+    await xmppClient.subscribeToPubSub(
+      jid, 
+      'urn:xmpp:omemo:2:devices',
+    );
+    
+    logger.info('Subscribed to device list updates for $jid');
+    
+  } on PubSubException catch (e) {
+    // Handle subscription errors gracefully
+    if (e.condition == 'not-authorized') {
+      logger.info('Device list subscription denied for $jid (privacy settings)');
+      // Continue without subscription - not critical
+    } else {
+      logger.warning('PubSub subscription failed for $jid: $e');
+      // Don't rethrow - subscription failure shouldn't break messaging
+    }
+  } catch (e) {
+    logger.warning('Failed to subscribe to device list for $jid: $e');
+  }
+}
+```
+
+##### PublishDeviceBundleFunction Template
+```dart
+// CONSUMER IMPLEMENTATION - publish device bundle to PubSub
+Future<void> publishDeviceBundleImpl(OmemoDevice device) async {
+  final maxRetries = 3;
+  var attempt = 0;
+  
+  while (attempt < maxRetries) {
+    try {
+      final bundle = await device.toBundle();
+      
+      await xmppClient.publishToPubSub(
+        'urn:xmpp:omemo:2:bundles:${device.id}',
+        bundle.toXML(),
+        accessModel: 'open', // Allow contacts to fetch bundle
+      );
+      
+      logger.info('Published device bundle for device ${device.id}');
+      return;
+      
+    } on PubSubException catch (e) {
+      if (e.condition == 'forbidden') {
+        logger.error('Bundle publish forbidden - check PubSub permissions');
+        rethrow; // Critical error - don't retry
+      }
+      
+      attempt++;
+      if (attempt >= maxRetries) {
+        logger.error('Failed to publish bundle after $maxRetries attempts: $e');
+        rethrow;
+      }
+      
+      // Exponential backoff
+      await Future.delayed(Duration(seconds: attempt * 2));
+    }
+  }
+}
 
 #### Persistence Callbacks
 
@@ -917,6 +1094,238 @@ extension OmemoStanzaExtensions on XmppStanza {
   void addOmemoElement(EncryptionResult result) { }
 }
 ```
+
+## Integration Requirements
+
+### Understanding Implementation Boundaries
+
+The omemo_dart library provides OMEMO encryption/decryption functionality but **requires** integration implementations from consuming projects. This section clarifies what's required versus optional.
+
+### Required Consumer Implementations
+
+These callback functions **must** be implemented by your project for basic OMEMO functionality:
+
+| Callback | Requirement Level | Purpose | Failure Impact |
+|----------|------------------|---------|----------------|
+| `SendEmptyOmemoMessageFunction` | **REQUIRED** | Send heartbeat messages for session establishment | Cannot establish sessions with new devices |
+| `FetchDeviceListFunction` | **REQUIRED** | Discover OMEMO-capable devices | Cannot encrypt to contacts |
+| `FetchDeviceBundleFunction` | **REQUIRED** | Get cryptographic keys for encryption | Cannot establish sessions |
+| `DeviceListSubscribeFunction` | **REQUIRED** | Subscribe to device updates | Won't receive device change notifications |
+| `PublishDeviceBundleFunction` | **REQUIRED** | Make your keys available to contacts | Contacts cannot message you |
+
+**Implementation Status Check:**
+```dart
+// Verify all required callbacks are functional
+Future<void> verifyIntegrationRequirements() async {
+  // Test device list fetching
+  final devices = await fetchDeviceListImpl('test@example.com');
+  assert(devices != null, 'Device list fetching not implemented');
+  
+  // Test bundle publishing  
+  final testDevice = await OmemoDevice.generateNewDevice('test@example.com');
+  await publishDeviceBundleImpl(testDevice);
+  print('✅ All required integrations functional');
+}
+```
+
+### Optional Consumer Implementations
+
+These callbacks enhance functionality but aren't strictly required:
+
+| Callback | Benefit | Fallback Behavior |
+|----------|---------|------------------|
+| `CommitRatchetsCallback` | Session persistence across restarts | Sessions lost on restart |
+| `CommitDeviceListCallback` | Cache device lists | Re-fetch every time |
+| `CommitDeviceCallback` | Persist device updates | Device changes lost |
+| `RemoveRatchetsFunction` | Clean up old sessions | Sessions accumulate |
+| `LoadRatchetsCallback` | Restore sessions on startup | Start with empty sessions |
+
+### Integration Complexity Levels
+
+#### Level 1: Basic Integration (Minimal OMEMO)
+**Required:**
+- All 5 required callback functions
+- SCE envelope construction
+- Basic error handling
+
+**Provides:**
+- Basic OMEMO message encryption/decryption
+- Session establishment and management
+- Device discovery and trust management
+
+```dart
+// Level 1 Example - Basic functional OMEMO
+final manager = OmemoManager(
+  device,
+  BlindTrustBeforeVerificationTrustManager(),
+  sendEmptyOmemoMessageImpl,     // REQUIRED
+  fetchDeviceListImpl,           // REQUIRED  
+  fetchDeviceBundleImpl,         // REQUIRED
+  subscribeToDeviceListNodeImpl, // REQUIRED
+  publishDeviceBundleImpl,       // REQUIRED
+  // No persistence callbacks = sessions lost on restart
+);
+```
+
+#### Level 2: Production Integration (Persistent OMEMO)
+**Adds:**
+- All persistence callbacks
+- Robust error handling and retries
+- Performance optimizations
+
+**Provides:**
+- Session persistence across app restarts
+- Efficient caching and storage
+- Better reliability and performance
+
+```dart
+// Level 2 Example - Production-ready OMEMO with persistence
+final manager = OmemoManager(
+  device,
+  trustManager,
+  sendEmptyOmemoMessageImpl,
+  fetchDeviceListImpl,
+  fetchDeviceBundleImpl,
+  subscribeToDeviceListNodeImpl,
+  publishDeviceBundleImpl,
+  commitRatchets: commitRatchetsImpl,      // OPTIONAL - adds persistence
+  commitDeviceList: commitDeviceListImpl, // OPTIONAL - adds caching
+  commitDevice: commitDeviceImpl,         // OPTIONAL - adds device sync
+  removeRatchets: removeRatchetsImpl,     // OPTIONAL - adds cleanup
+  loadRatchets: loadRatchetsImpl,         // OPTIONAL - adds restore
+);
+```
+
+#### Level 3: Advanced Integration (Custom Trust & Features)
+**Adds:**
+- Custom trust manager implementations
+- Advanced error recovery
+- Performance monitoring and analytics
+
+**Provides:**
+- Customized trust verification flows
+- Advanced security policies
+- Detailed operational metrics
+
+### Callback Integration Examples Cross-Reference
+
+Each callback has detailed implementation templates:
+
+| Callback Function | Template Location | Integration Guide |
+|------------------|------------------|------------------|
+| `SendEmptyOmemoMessageFunction` | [Lines 784-808](#sendemptyomemomessagefunction-template) | [XMPP Integration](omemo-xmpp-integration.md#message-sending) |
+| `FetchDeviceListFunction` | [Lines 812-844](#fetchdevicelistfunction-template) | [XMPP Integration](omemo-xmpp-integration.md#pubsub-operations) |
+| `FetchDeviceBundleFunction` | [Lines 848-872](#fetchdevicebundlefunction-template) | [XMPP Integration](omemo-xmpp-integration.md#bundle-fetching) |
+| `DeviceListSubscribeFunction` | [Lines 876-899](#devicelistsubscribefunction-template) | [XMPP Integration](omemo-xmpp-integration.md#pubsub-subscription) |
+| `PublishDeviceBundleFunction` | [Lines 903-938](#publishdevicebundlefunction-template) | [XMPP Integration](omemo-xmpp-integration.md#bundle-publishing) |
+
+### Integration Troubleshooting
+
+#### Common Delegation Issues
+
+##### Issue: "Callback functions not working"
+**Symptoms:**
+- `NoKeyMaterialAvailableError` for all contacts
+- Encryption always fails with "no devices found"
+- Bundle fetching timeouts
+
+**Diagnosis:**
+```dart
+// Test your callbacks individually
+try {
+  final devices = await fetchDeviceListImpl('test@example.com');
+  print('Device list callback working: ${devices?.length} devices');
+} catch (e) {
+  print('Device list callback failed: $e');
+}
+```
+
+**Solutions:**
+1. **Check XMPP connection status** - Callbacks need active XMPP connection
+2. **Verify PubSub permissions** - Server may require subscription first
+3. **Test with known JIDs** - Use contacts that definitely have OMEMO
+
+##### Issue: "Sessions don't persist"
+**Symptoms:**
+- Must re-establish sessions after app restart
+- Performance degrades over time
+- High bundle fetching activity
+
+**Solutions:**
+1. **Implement persistence callbacks** - Add `commitRatchets` and `loadRatchets`
+2. **Test persistence layer** - Verify data survives app restart
+3. **Check callback errors** - Persistence failures may be silent
+
+##### Issue: "Bundle publishing fails"
+**Symptoms:**  
+- Contacts cannot message you
+- PubSub errors during startup
+- `publishDeviceBundle` callback throwing exceptions
+
+**Diagnosis:**
+```dart
+// Test bundle publishing
+try {
+  await publishDeviceBundleImpl(device);
+  print('✅ Bundle publishing successful');
+} catch (e) {
+  print('❌ Bundle publishing failed: $e');
+  // Check PubSub permissions, node configuration
+}
+```
+
+**Solutions:**
+1. **Check PubSub node configuration** - May need to create nodes first
+2. **Verify publishing permissions** - Account may lack PubSub access
+3. **Test bundle format** - Use library-provided XML generation
+
+##### Issue: "Library boundaries confusion"
+**Symptoms:**
+- Undefined function errors
+- Import path issues
+- Missing implementations
+
+**Solutions:**
+1. **Use single import:** `import 'package:omemo_dart/omemo_dart.dart';`
+2. **Implement example functions** - Copy from documentation to your project
+3. **Follow integration guides** - See [Library Boundaries](../CLAUDE.md#library-boundaries)
+
+#### Integration Verification Checklist
+
+Before deploying OMEMO integration:
+
+- [ ] **Basic Functionality**
+  - [ ] Can create OmemoManager without errors
+  - [ ] All required callbacks implemented and tested
+  - [ ] Can encrypt/decrypt messages successfully
+  - [ ] Device bundle publishing works
+
+- [ ] **Session Management**
+  - [ ] New sessions establish correctly
+  - [ ] Heartbeat messages send successfully
+  - [ ] Session persistence works (if implemented)
+  - [ ] Multiple device support functional
+
+- [ ] **Error Handling**  
+  - [ ] Network failures handled gracefully
+  - [ ] Invalid bundles rejected properly
+  - [ ] Encryption failures logged appropriately
+  - [ ] Recovery mechanisms in place
+
+- [ ] **Performance**
+  - [ ] Bundle fetching reasonably fast (<5s typical)
+  - [ ] Message encryption completes quickly (<1s)
+  - [ ] No memory leaks in long-running sessions
+  - [ ] Storage usage reasonable (if persistence enabled)
+
+#### Integration Support Resources
+
+For implementation help:
+
+1. **Working Examples:** [Quick Start Guide](omemo-quick-start.md) - Complete integration examples
+2. **Detailed Patterns:** [XMPP Integration Guide](omemo-xmpp-integration.md) - Production integration patterns  
+3. **Library Boundaries:** [Main Documentation](../CLAUDE.md#library-boundaries) - What's provided vs required
+4. **Migration Help:** [Migration Guide](../MIGRATION_GUIDE.md#delegation-clarifications) - Common confusion resolution
 
 ## Testing Utilities
 

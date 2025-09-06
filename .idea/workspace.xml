@@ -4,9 +4,17 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Clean up static errors">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Update MIGRATION_GUIDE.md">
+      <change beforePath="$PROJECT_DIR$/.claude/docs/omemo-api-reference.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/docs/omemo-api-reference.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/docs/omemo-quick-start.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/docs/omemo-quick-start.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.claude/docs/omemo-xmpp-integration.md" beforeDir="false" afterPath="$PROJECT_DIR$/.claude/docs/omemo-xmpp-integration.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/CLAUDE.md" beforeDir="false" afterPath="$PROJECT_DIR$/CLAUDE.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MIGRATION_GUIDE.md" beforeDir="false" afterPath="$PROJECT_DIR$/MIGRATION_GUIDE.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/omemo_dart.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/omemo_dart.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/models/omemo/encryption_result.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/models/omemo/encryption_result.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/services/decryption_service.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/services/decryption_service.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/utils/list_utils.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/utils/list_utils.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -71,7 +79,7 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "dart.analysis.tool.window.visible": "false",
-    "git-widget-placeholder": "integrate-protocol-layer",
+    "git-widget-placeholder": "!3 on integrate-protocol-layer",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "/Users/eliot/StudioProjects/omemo_dart",
     "settings.editor.selected.configurable": "preferences.pluginManager",
@@ -200,7 +208,15 @@
       <option name="project" value="LOCAL" />
       <updated>1757107083293</updated>
     </task>
-    <option name="localTasksCounter" value="12" />
+    <task id="LOCAL-00012" summary="Update MIGRATION_GUIDE.md">
+      <option name="closed" value="true" />
+      <created>1757108245777</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1757108245777</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -225,6 +241,7 @@
     <MESSAGE value="Remove redundant function" />
     <MESSAGE value="Fully integrate architectural changes" />
     <MESSAGE value="Clean up static errors" />
-    <option name="LAST_COMMIT_MESSAGE" value="Clean up static errors" />
+    <MESSAGE value="Update MIGRATION_GUIDE.md" />
+    <option name="LAST_COMMIT_MESSAGE" value="Update MIGRATION_GUIDE.md" />
   </component>
 </project>

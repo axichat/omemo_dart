@@ -40,8 +40,7 @@ class EncryptionResult {
   /// A flag indicating this is an empty OMEMO message (heartbeat).
   final bool isEmptyMessage;
 
-  /// Builds the XML representation using OmemoMessageBuilder
-  String buildXmlElement(int senderDeviceId) {
+  OmemoMessageBuilder _createBuilder(int senderDeviceId) {
     final builder = isEmptyMessage
         ? OmemoMessageBuilder.heartbeat(senderDeviceId)
         : OmemoMessageBuilder.keyExchange(senderDeviceId);
@@ -54,7 +53,12 @@ class EncryptionResult {
       builder.withPayload(base64.encode(ciphertext!));
     }
 
-    return builder.buildEncryptedElement();
+    return builder;
+  }
+
+  /// Builds the XML representation using OmemoMessageBuilder
+  String buildXmlElement(int senderDeviceId) {
+    return _createBuilder(senderDeviceId).buildEncryptedElement();
   }
 
   /// Builds a complete message stanza with the encrypted element
@@ -65,19 +69,7 @@ class EncryptionResult {
     String? messageId,
     String messageType = 'chat',
   }) {
-    final builder = isEmptyMessage
-        ? OmemoMessageBuilder.heartbeat(senderDeviceId)
-        : OmemoMessageBuilder.keyExchange(senderDeviceId);
-
-    for (final entry in encryptedKeys.entries) {
-      builder.withKeysForRecipient(entry.key, entry.value);
-    }
-
-    if (!isEmptyMessage && ciphertext != null) {
-      builder.withPayload(base64.encode(ciphertext!));
-    }
-
-    return builder.buildMessageStanza(
+    return _createBuilder(senderDeviceId).buildMessageStanza(
       fromJid: fromJid,
       toJid: toJid,
       messageId: messageId,

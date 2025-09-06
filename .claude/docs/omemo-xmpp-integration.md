@@ -1,5 +1,18 @@
 # OMEMO XMPP Integration Guide
 
+> **📖 Documentation Standards**
+>
+> This guide follows consistent conventions:
+> - **🏛️ Library APIs**: omemo_dart provided functionality (import directly)
+> - **👷 Consumer Implementation**: Code you must write for your project  
+> - **📝 Template Code**: Complete implementation examples for integration
+> - **⚠️ Integration Notes**: Critical requirements for proper OMEMO compliance
+>
+> Cross-references:
+> - [Quick Start](omemo-quick-start.md) - Basic usage examples
+> - [Library Boundaries](../CLAUDE.md#library-boundaries) - What's provided vs required
+> - [API Reference](omemo-api-reference.md) - Complete callback templates
+
 ## Overview
 
 This guide covers integrating omemo_dart with XMPP libraries and implementing XEP-0384 (OMEMO Encryption) properly.
@@ -185,17 +198,12 @@ class XmppOmemoIntegration {
   }
   
   Future<void> sendEncryptedMessage(String to, String body) async {
-    // Wrap in SCE
-    final envelope = '''
-<envelope xmlns='urn:xmpp:sce:1'>
-  <content>
-    <body>$body</body>
-  </content>
-  <rpad>${_generateRandomPadding()}</rpad>
-  <from jid='${connection.fullJid.bare}' />
-  <time stamp='${DateTime.now().toIso8601String()}' />
-</envelope>
-''';
+    // Wrap in SCE using standardized helper
+    final envelope = SCEHelper.createEnvelope(
+      content: body,
+      from: connection.fullJid.bare,
+      to: to, // Optional recipient JID
+    );
     
     // Encrypt
     final result = await omemoManager.onOutgoingStanza(
@@ -666,7 +674,7 @@ class SCEHelper {
     
     // Random padding (XEP-0420 requirement)
     buffer.write('<rpad>');
-    buffer.write(_generateRandomPadding());
+    buffer.write(_generateStandardPadding());
     buffer.write('</rpad>');
     
     // From
@@ -678,7 +686,7 @@ class SCEHelper {
     }
     
     // Time
-    buffer.write('<time stamp="${(timestamp ?? DateTime.now()).toIso8601String()}"/>');
+    buffer.write('<time stamp="${(timestamp ?? DateTime.now().toUtc()).toIso8601String()}"/>');
     
     // Additional elements
     additionalElements?.forEach((key, value) {
@@ -712,14 +720,16 @@ class SCEHelper {
     );
   }
   
-  static String _generateRandomPadding() {
+  // EXAMPLE ONLY - Consumer must implement
+  // Standardized padding generation using same pattern as quick-start
+  static String _generateStandardPadding() {
     // Generate 16-200 random characters (XEP-0420 recommendation)
-    final length = 16 + Random().nextInt(185);
-    final chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    final length = 16 + Random.secure().nextInt(185);
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     
     return List.generate(
       length,
-      (_) => chars[Random().nextInt(chars.length)],
+      (_) => chars[Random.secure().nextInt(chars.length)],
     ).join();
   }
 }
