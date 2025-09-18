@@ -2,12 +2,6 @@
 
 - _No changes yet._
 
-## 0.7.1
-
-- Fix OMEMO device key rotation: `OmemoManager` now updates its local device when replacing signed or one-time prekeys, ensuring fresh bundles are published and OPKs are never reused.
-- Guard against malformed key exchange payloads that reference unknown one-time prekeys by surfacing `UnknownOnetimePrekeyError` instead of throwing, allowing clients to handle stale or malicious stanzas gracefully.
-- Move X3DH and ratchet construction onto background isolates and add serialization helpers for OMEMO keys, bundles, and ratchet state so embedders can transfer work off the UI thread or persist the new structures.
-
 ## 0.1.0
 
 - Initial version
@@ -89,3 +83,11 @@ This version is a complete rework of omemo_dart!
 ## 0.7.0
 
 - BREAKING: Overhaul style and increase compliance
+
+## 0.7.1
+
+- Fix OMEMO device key rotation: `OmemoManager` now updates its local device when replacing signed or one-time prekeys, ensuring fresh bundles are published and OPKs are never reused.
+- Guard against malformed key exchange payloads that reference unknown one-time prekeys by surfacing `UnknownOnetimePrekeyError` instead of throwing, allowing clients to handle stale or malicious stanzas gracefully.
+- Move X3DH and ratchet construction onto background isolates and add serialization helpers for OMEMO keys, bundles, and ratchet state so embedders can transfer work off the UI thread or persist the new structures.
+  - Callers should pass `OmemoBundle.toSerializable()` and `OmemoKeyPair.toSerializable()` outputs into `Isolate.run` (or custom isolate entrypoints) and restore results with the new `fromSerializable` constructors. Keep heavy `cryptography` objects inside the worker isolate; only plain `Map<String, dynamic>` crosses isolate or persistence boundaries.
+  - Recreate `SkipKeyManager` state in the main isolate if you persist sessions long-term. Fresh sessions initialise with an empty skip cache, so existing storage integrations must layer their own serialisation for skipped keys if required.
