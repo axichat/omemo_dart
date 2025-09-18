@@ -1,3 +1,13 @@
+## Unreleased
+
+- _No changes yet._
+
+## 0.7.1
+
+- Fix OMEMO device key rotation: `OmemoManager` now updates its local device when replacing signed or one-time prekeys, ensuring fresh bundles are published and OPKs are never reused.
+- Guard against malformed key exchange payloads that reference unknown one-time prekeys by surfacing `UnknownOnetimePrekeyError` instead of throwing, allowing clients to handle stale or malicious stanzas gracefully.
+- Move X3DH and ratchet construction onto background isolates and add serialization helpers for OMEMO keys, bundles, and ratchet state so embedders can transfer work off the UI thread or persist the new structures.
+
 ## 0.1.0
 
 - Initial version

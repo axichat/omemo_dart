@@ -13,7 +13,6 @@ pubspec.lock
 .direnv
 .envrc
 /MIGRATION.md
-/xep384.html
 /.claude/plans/
 
 # Generated protobuf files

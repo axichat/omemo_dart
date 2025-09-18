@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:omemo_dart/src/models/keys.dart';
 import 'package:omemo_dart/src/models/omemo/device.dart';
 import 'package:omemo_dart/src/protocol/stanza/bundle.dart';
 import 'package:test/test.dart';
@@ -206,6 +207,38 @@ void main() {
         final originalPreKeyIds = preKeyIds.take(3).toSet();
         final intersection = newPreKeyIds.intersection(originalPreKeyIds);
         expect(intersection.length, lessThan(3)); // Some should be different
+      });
+    });
+
+    group('Serialization helpers', () {
+      test('should round-trip OmemoKeyPair through serializable map', () async {
+        final pair = await OmemoKeyPair.generateNewPair(KeyPairType.ed25519);
+
+        final serialized = await pair.toSerializable();
+        final restored = await OmemoKeyPair.fromSerializable(serialized);
+
+        expect(await restored.equals(pair), isTrue);
+      });
+
+      test('should rehydrate OmemoBundle from serialized map', () async {
+        final bundle = await device.toBundle();
+
+        final serialized = bundle.toSerializable();
+        final restored = OmemoBundle.fromSerializable(serialized);
+
+        expect(restored.jid, equals(bundle.jid));
+        expect(restored.id, equals(bundle.id));
+        expect(restored.spkEncoded, equals(bundle.spkEncoded));
+        expect(restored.spkId, equals(bundle.spkId));
+        expect(
+            restored.spkSignatureEncoded, equals(bundle.spkSignatureEncoded));
+        expect(restored.ikEncoded, equals(bundle.ikEncoded));
+        expect(restored.label, equals(bundle.label));
+        expect(restored.opksEncoded.length, equals(bundle.opksEncoded.length));
+
+        for (final entry in bundle.opksEncoded.entries) {
+          expect(restored.opksEncoded[entry.key], equals(entry.value));
+        }
       });
     });
   });

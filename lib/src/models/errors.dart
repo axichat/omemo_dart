@@ -17,6 +17,9 @@ class NotEncryptedForDeviceError extends OmemoError {}
 /// is neither the current SPK's identifier nor the old one's.
 class UnknownSignedPrekeyError extends OmemoError {}
 
+/// Triggered when a referenced one-time prekey cannot be found locally.
+class UnknownOnetimePrekeyError extends OmemoError {}
+
 /// Triggered by the OmemoManager when we could not encrypt a message as we have
 /// no key material available. That happens, for example, when we want to create a
 /// ratchet session with a JID we had no session with but fetching the device bundle

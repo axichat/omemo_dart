@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:logging/logging.dart';
@@ -511,6 +512,161 @@ void main() {
     );
 
     expect(aliceResult2.payload, 'Hello from my new device');
+  });
+
+  test('Rotates one-time prekey after key exchange', () async {
+    const aliceJid = TestJids.aliceJid;
+    const bobJid = TestJids.bobJid;
+
+    final aliceDevice =
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
+
+    final publishCompleter = Completer<void>();
+    OmemoDevice? committedDevice;
+    final aliceManager = OmemoManager(
+      aliceDevice,
+      AlwaysTrustingTrustManager(),
+      (result, recipientJid) async {},
+      (jid) async {
+        expect(jid, bobJid);
+        return [bobDevice.id];
+      },
+      (jid, id) async {
+        expect(jid, bobJid);
+        return bobDevice.toBundle();
+      },
+      (jid) async {},
+      (_) async {},
+    );
+    final bobManager = OmemoManager(
+      bobDevice,
+      AlwaysTrustingTrustManager(),
+      (result, recipientJid) async {},
+      (jid) async {
+        expect(jid, aliceJid);
+        return [aliceDevice.id];
+      },
+      (jid, id) async {
+        expect(jid, aliceJid);
+        return aliceDevice.toBundle();
+      },
+      (jid) async {},
+      (device) async {
+        if (!publishCompleter.isCompleted) {
+          publishCompleter.complete();
+        }
+      },
+      commitDevice: (device) async {
+        committedDevice = device;
+      },
+    );
+
+    final aliceResult = await aliceManager.onOutgoingStanza(
+      const OmemoOutgoingStanza(
+        [bobJid],
+        'Hello world',
+      ),
+    );
+
+    final bobResult = await bobManager.onIncomingStanza(
+      OmemoIncomingStanza(
+        aliceJid,
+        aliceDevice.id,
+        aliceResult.encryptedKeys[bobJid]!,
+        base64.encode(aliceResult.ciphertext!),
+        false,
+      ),
+    );
+
+    expect(bobResult.error, null);
+    expect(bobResult.usedOpkId, isNotNull);
+
+    await publishCompleter.future;
+
+    final rotatedId = bobResult.usedOpkId!;
+    expect(committedDevice, isNotNull);
+    expect(committedDevice!.opks.containsKey(rotatedId), isFalse);
+
+    final currentDevice = await bobManager.getDevice();
+    expect(currentDevice.opks.containsKey(rotatedId), isFalse);
+  });
+
+  test('Returns UnknownOnetimePrekeyError when prekey is missing', () async {
+    const aliceJid = TestJids.aliceJid;
+    const bobJid = TestJids.bobJid;
+
+    final aliceDevice =
+        await OmemoDevice.generateNewDevice(aliceJid, opkAmount: 25);
+    final bobDevice =
+        await OmemoDevice.generateNewDevice(bobJid, opkAmount: 25);
+
+    final publishCompleter = Completer<void>();
+    final aliceManager = OmemoManager(
+      aliceDevice,
+      AlwaysTrustingTrustManager(),
+      (result, recipientJid) async {},
+      (jid) async {
+        expect(jid, bobJid);
+        return [bobDevice.id];
+      },
+      (jid, id) async {
+        expect(jid, bobJid);
+        return bobDevice.toBundle();
+      },
+      (jid) async {},
+      (_) async {},
+    );
+    final bobManager = OmemoManager(
+      bobDevice,
+      AlwaysTrustingTrustManager(),
+      (result, recipientJid) async {},
+      (jid) async {
+        expect(jid, aliceJid);
+        return [aliceDevice.id];
+      },
+      (jid, id) async {
+        expect(jid, aliceJid);
+        return aliceDevice.toBundle();
+      },
+      (jid) async {},
+      (device) async {
+        if (!publishCompleter.isCompleted) {
+          publishCompleter.complete();
+        }
+      },
+    );
+
+    final aliceResult = await aliceManager.onOutgoingStanza(
+      const OmemoOutgoingStanza(
+        [bobJid],
+        'Hello world',
+      ),
+    );
+
+    final kexMessage = OMEMOKeyExchange.fromBuffer(
+      aliceResult.encryptedKeys[bobJid]!.first.data,
+    );
+
+    // Simulate stale storage by replacing the referenced OPK before decrypting.
+    await bobManager.replaceOnetimePrekey(kexMessage.pkId);
+    await publishCompleter.future;
+
+    final bobResult = await bobManager.onIncomingStanza(
+      OmemoIncomingStanza(
+        aliceJid,
+        aliceDevice.id,
+        aliceResult.encryptedKeys[bobJid]!,
+        base64.encode(aliceResult.ciphertext!),
+        false,
+      ),
+    );
+
+    expect(
+      bobResult.error,
+      const TypeMatcher<UnknownOnetimePrekeyError>(),
+    );
   });
 
   test('Test receiving a device list update', () async {

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:collection/collection.dart';
 import 'package:cryptography/cryptography.dart';
@@ -80,6 +82,146 @@ class _RatchetFromBundleResult {
   final OmemoDoubleRatchet? ratchet;
   final OMEMOKeyExchange? kexMessage;
   final EncryptToJidError? error;
+}
+
+class _RatchetBuildRequest {
+  const _RatchetBuildRequest({
+    required this.bundle,
+    required this.ik,
+  });
+
+  final Map<String, dynamic> bundle;
+  final Map<String, dynamic> ik;
+
+  Map<String, dynamic> toMap() => {
+        'bundle': bundle,
+        'ik': ik,
+      };
+
+  static _RatchetBuildRequest fromMap(Map<String, dynamic> json) {
+    return _RatchetBuildRequest(
+      bundle: Map<String, dynamic>.from(json['bundle'] as Map),
+      ik: Map<String, dynamic>.from(json['ik'] as Map),
+    );
+  }
+}
+
+class _RatchetBuildResponse {
+  const _RatchetBuildResponse.success({
+    required this.ratchet,
+    required this.kexBytes,
+    required this.ratchetKeyJid,
+    required this.ratchetKeyDevice,
+    required this.opkId,
+  })  : error = null,
+        deviceId = null,
+        errorMessage = null;
+
+  const _RatchetBuildResponse.error({
+    required this.error,
+    this.deviceId,
+    this.errorMessage,
+  })  : ratchet = null,
+        kexBytes = null,
+        ratchetKeyJid = null,
+        ratchetKeyDevice = null,
+        opkId = null;
+
+  final Map<String, dynamic>? ratchet;
+  final List<int>? kexBytes;
+  final String? ratchetKeyJid;
+  final int? ratchetKeyDevice;
+  final int? opkId;
+
+  final String? error;
+  final int? deviceId;
+  final String? errorMessage;
+
+  Map<String, dynamic> toMap() => error != null
+      ? {
+          'error': error,
+          'deviceId': deviceId,
+          if (errorMessage != null) 'message': errorMessage,
+        }
+      : {
+          'ratchet': ratchet,
+          'kex': base64Encode(kexBytes!),
+          'ratchetKey': {
+            'jid': ratchetKeyJid,
+            'device': ratchetKeyDevice,
+          },
+          'opkId': opkId,
+        };
+
+  static _RatchetBuildResponse fromMap(Map<String, dynamic> json) {
+    if (json['error'] != null) {
+      return _RatchetBuildResponse.error(
+        error: json['error'] as String,
+        deviceId: json['deviceId'] as int?,
+        errorMessage: json['message'] as String?,
+      );
+    }
+
+    final ratchetKey = Map<String, dynamic>.from(json['ratchetKey'] as Map);
+
+    return _RatchetBuildResponse.success(
+      ratchet: Map<String, dynamic>.from(json['ratchet'] as Map),
+      kexBytes: base64Decode(json['kex'] as String),
+      ratchetKeyJid: ratchetKey['jid'] as String?,
+      ratchetKeyDevice: ratchetKey['device'] as int?,
+      opkId: json['opkId'] as int,
+    );
+  }
+}
+
+Future<Map<String, dynamic>> _buildRatchetInIsolate(
+  Map<String, dynamic> requestMap,
+) async {
+  final request = _RatchetBuildRequest.fromMap(requestMap);
+  final bundle = OmemoBundle.fromSerializable(request.bundle);
+  final ik = await OmemoKeyPair.fromSerializable(request.ik);
+
+  try {
+    final kexResult = await x3dhFromBundle(bundle, ik);
+    if (kexResult.isType<InvalidKeyExchangeSignatureError>()) {
+      return _RatchetBuildResponse.error(
+        error: 'invalid_signature',
+        deviceId: bundle.id,
+      ).toMap();
+    }
+
+    final x3dh = kexResult.get<X3DHAliceResult>();
+    final ratchet = await OmemoDoubleRatchet.initiateNewSession(
+      bundle.spk,
+      bundle.spkId,
+      bundle.ik,
+      ik.pk,
+      x3dh.ek.pk,
+      x3dh.sk,
+      x3dh.ad,
+      x3dh.opkId,
+    );
+
+    final kexMessage = OMEMOKeyExchange()
+      ..pkId = ratchet.kex.pkId
+      ..spkId = ratchet.kex.spkId
+      ..ik = await ratchet.kex.ik.getBytes()
+      ..ek = await ratchet.kex.ek.getBytes();
+
+    return _RatchetBuildResponse.success(
+      ratchet: await ratchet.toSerializable(),
+      kexBytes: kexMessage.writeToBuffer(),
+      ratchetKeyJid: bundle.jid,
+      ratchetKeyDevice: bundle.id,
+      opkId: x3dh.opkId,
+    ).toMap();
+  } catch (error) {
+    return _RatchetBuildResponse.error(
+      error: 'exception',
+      deviceId: bundle.id,
+      errorMessage: error.toString(),
+    ).toMap();
+  }
 }
 
 /// Callback type definitions
@@ -454,6 +596,7 @@ class OmemoManager {
   Future<OmemoDoubleRatchet> _buildNewRatchetFromKex(
     OMEMOKeyExchange kexMessage,
     OmemoKeyPair spk,
+    OmemoKeyPair opk,
     OmemoDevice device,
   ) async {
     final kexIk = OmemoPublicKey.fromBytes(
@@ -467,7 +610,7 @@ class OmemoManager {
     final kex = await x3dhFromInitialMessage(
       X3DHMessage(kexIk, kexEk, kexMessage.pkId),
       spk,
-      device.opks[kexMessage.pkId]!,
+      opk,
       device.ik,
     );
 
@@ -504,7 +647,23 @@ class OmemoManager {
       );
     }
 
-    final ratchet = await _buildNewRatchetFromKex(kexMessage, spk, device);
+    final opk = device.opks[kexMessage.pkId];
+    if (opk == null) {
+      return DecryptionResult(
+        null,
+        null,
+        const {},
+        const {},
+        UnknownOnetimePrekeyError(),
+      );
+    }
+
+    final ratchet = await _buildNewRatchetFromKex(
+      kexMessage,
+      spk,
+      opk,
+      device,
+    );
 
     // Decrypt the symmetric key
     final keyAndHmac = await ratchet.ratchetDecrypt(kexMessage.message);
@@ -567,7 +726,7 @@ class OmemoManager {
   /// Replaces a one-time prekey
   Future<void> _replaceOnetimePrekey(int pkId) async {
     await _deviceLock.synchronized(() async {
-      await _device.replaceOnetimePrekey(pkId);
+      _device = await _device.replaceOnetimePrekey(pkId);
       await commitDevice(_device);
       unawaited(publishDeviceBundle(_device));
     });
@@ -718,43 +877,51 @@ class OmemoManager {
     String jid,
   ) async {
     _log.finest('Building new ratchet $jid:${bundle.id}');
-    final ratchetKey = RatchetMapKey(jid, bundle.id);
     final ownDevice = await getDevice();
+    final requestMap = _RatchetBuildRequest(
+      bundle: bundle.toSerializable(),
+      ik: await ownDevice.ik.toSerializable(),
+    ).toMap();
 
-    final kexResult = await x3dhFromBundle(bundle, ownDevice.ik);
-    if (kexResult.isType<InvalidKeyExchangeSignatureError>()) {
-      return _RatchetFromBundleResult(
-        error: EncryptToJidError(
-          bundle.id,
-          kexResult.get<InvalidKeyExchangeSignatureError>(),
-        ),
+    final responseMap = await Isolate.run(
+      () => _buildRatchetInIsolate(requestMap),
+    );
+    final response = _RatchetBuildResponse.fromMap(
+      Map<String, dynamic>.from(responseMap),
+    );
+
+    if (response.error != null) {
+      if (response.error == 'invalid_signature') {
+        return _RatchetFromBundleResult(
+          error: EncryptToJidError(
+            response.deviceId,
+            InvalidKeyExchangeSignatureError(),
+          ),
+        );
+      }
+
+      _log.severe(
+        'Ratchet isolate failed for $jid:${bundle.id}: '
+        '${response.errorMessage ?? response.error}',
+      );
+      throw StateError(
+        'Failed to create ratchet for $jid:${bundle.id}: '
+        '${response.errorMessage ?? response.error}',
       );
     }
 
-    final x3dhResult = kexResult.get<X3DHAliceResult>();
-    final newRatchet = await OmemoDoubleRatchet.initiateNewSession(
-      bundle.spk,
-      bundle.spkId,
-      bundle.ik,
-      ownDevice.ik.pk,
-      x3dhResult.ek.pk,
-      x3dhResult.sk,
-      x3dhResult.ad,
-      x3dhResult.opkId,
+    final ratchetKey = RatchetMapKey(
+      response.ratchetKeyJid!,
+      response.ratchetKeyDevice!,
     );
-
-    // Create KEX message
-    final ik = await ownDevice.ik.pk.getBytes();
-    final ek = await x3dhResult.ek.pk.getBytes();
-    final kexMessage = OMEMOKeyExchange()
-      ..pkId = newRatchet.kex.pkId
-      ..spkId = newRatchet.kex.spkId
-      ..ik = ik
-      ..ek = ek;
+    final ratchet = await OmemoDoubleRatchet.fromSerializable(
+      Map<String, dynamic>.from(response.ratchet!),
+    );
+    final kexMessage = OMEMOKeyExchange.fromBuffer(response.kexBytes!);
 
     return _RatchetFromBundleResult(
       ratchetKey: ratchetKey,
-      ratchet: newRatchet,
+      ratchet: ratchet,
       kexMessage: kexMessage,
     );
   }
@@ -1061,7 +1228,7 @@ class OmemoManager {
   Future<void> replaceOnetimePrekey(int opkId) async {
     await _deviceLock.synchronized(() async {
       // Replace OPK
-      await _device.replaceOnetimePrekey(opkId);
+      _device = await _device.replaceOnetimePrekey(opkId);
 
       // Commit the device
       await commitDevice(_device);
@@ -1077,7 +1244,7 @@ class OmemoManager {
   Future<void> replaceSignedPrekey() async {
     await _deviceLock.synchronized(() async {
       // Replace SPK
-      await _device.replaceSignedPrekey();
+      _device = await _device.replaceSignedPrekey();
 
       // Commit the device
       await commitDevice(_device);

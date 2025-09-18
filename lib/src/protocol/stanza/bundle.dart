@@ -36,6 +36,34 @@ class OmemoBundle {
 
   final String? label;
 
+  Map<String, dynamic> toSerializable() => {
+        'jid': jid,
+        'id': id,
+        'spk': spkEncoded,
+        'spkId': spkId,
+        'spkSignature': spkSignatureEncoded,
+        'ik': ikEncoded,
+        'opks': opksEncoded.map(
+          (key, value) => MapEntry(key.toString(), value),
+        ),
+        'label': label,
+      };
+
+  static OmemoBundle fromSerializable(Map<String, dynamic> json) {
+    return OmemoBundle(
+      json['jid'] as String,
+      json['id'] as int,
+      json['spk'] as String,
+      json['spkId'] as int,
+      json['spkSignature'] as String,
+      json['ik'] as String,
+      (json['opks'] as Map<String, dynamic>).map(
+        (key, value) => MapEntry(int.parse(key), value as String),
+      ),
+      json['label'] as String?,
+    );
+  }
+
   OmemoPublicKey get spk {
     final data = base64Decode(spkEncoded);
     return OmemoPublicKey.fromBytes(data, KeyPairType.x25519);

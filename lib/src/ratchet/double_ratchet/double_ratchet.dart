@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cryptography/cryptography.dart';
 import 'package:hex/hex.dart';
 import 'package:meta/meta.dart';
@@ -36,6 +38,19 @@ class OmemoDoubleRatchet {
   List<int> get sessionAd => _state.sessionAd;
   bool get acknowledged => _state.acknowledged;
   KeyExchangeData get kex => _state.kex;
+
+  Future<Map<String, dynamic>> toSerializable() async => {
+        'state': await _state.toSerializable(),
+      };
+
+  static Future<OmemoDoubleRatchet> fromSerializable(
+    Map<String, dynamic> json,
+  ) async {
+    final state = await RatchetState.fromSerializable(
+      Map<String, dynamic>.from(json['state'] as Map),
+    );
+    return OmemoDoubleRatchet._(state, SkipKeyManager());
+  }
 
   /// Sets the acknowledged status.
   set acknowledged(bool value) {

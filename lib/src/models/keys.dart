@@ -8,6 +8,17 @@ import 'package:pinenacl/tweetnacl.dart';
 const privateKeyLength = 32;
 const publicKeyLength = 32;
 
+KeyPairType _parseKeyPairType(String typeName) {
+  switch (typeName) {
+    case 'ed25519':
+      return KeyPairType.ed25519;
+    case 'x25519':
+      return KeyPairType.x25519;
+    default:
+      throw ArgumentError('Unsupported key pair type $typeName');
+  }
+}
+
 @immutable
 class OmemoPublicKey {
   const OmemoPublicKey(this._pubkey);
@@ -30,6 +41,18 @@ class OmemoPublicKey {
 
   /// Returns the public key encoded as base64.
   Future<String> asBase64() async => base64Encode(_pubkey.bytes);
+
+  Future<Map<String, dynamic>> toSerializable() async => {
+        'type': type.name,
+        'bytes': base64Encode(await getBytes()),
+      };
+
+  static OmemoPublicKey fromSerializable(Map<String, dynamic> json) {
+    return OmemoPublicKey.fromBytes(
+      base64Decode(json['bytes'] as String),
+      _parseKeyPairType(json['type'] as String),
+    );
+  }
 
   Future<OmemoPublicKey> toCurve25519() async {
     assert(
@@ -76,6 +99,18 @@ class OmemoPrivateKey {
   final KeyPairType type;
 
   Future<List<int>> getBytes() async => _privkey;
+
+  static OmemoPrivateKey fromSerializable(Map<String, dynamic> json) {
+    return OmemoPrivateKey(
+      base64Decode(json['bytes'] as String),
+      _parseKeyPairType(json['type'] as String),
+    );
+  }
+
+  Future<Map<String, dynamic>> toSerializable() async => {
+        'type': type.name,
+        'bytes': base64Encode(await getBytes()),
+      };
 
   Future<OmemoPrivateKey> toCurve25519() async {
     assert(
@@ -159,6 +194,20 @@ class OmemoKeyPair {
   final OmemoPublicKey pk;
   final OmemoPrivateKey sk;
 
+  static Future<OmemoKeyPair> fromSerializable(
+    Map<String, dynamic> json,
+  ) async {
+    final type = _parseKeyPairType(json['type'] as String);
+    final publicJson = Map<String, dynamic>.from(json['public'] as Map);
+    final privateJson = Map<String, dynamic>.from(json['private'] as Map);
+
+    return OmemoKeyPair(
+      OmemoPublicKey.fromSerializable(publicJson),
+      OmemoPrivateKey.fromSerializable(privateJson),
+      type,
+    );
+  }
+
   /// Return the bytes that comprise the public key.
   Future<OmemoKeyPair> toCurve25519() async {
     assert(
@@ -180,6 +229,12 @@ class OmemoKeyPair {
       type: type,
     );
   }
+
+  Future<Map<String, dynamic>> toSerializable() async => {
+        'type': type.name,
+        'public': await pk.toSerializable(),
+        'private': await sk.toSerializable(),
+      };
 
   @visibleForTesting
   Future<bool> equals(OmemoKeyPair pair) async {

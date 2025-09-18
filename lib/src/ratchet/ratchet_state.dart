@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:meta/meta.dart';
 import 'package:omemo_dart/src/models/keys.dart';
 
@@ -86,6 +88,52 @@ class RatchetState {
       kex: kex ?? this.kex,
     );
   }
+
+  Future<Map<String, dynamic>> toSerializable() async => {
+        'dhs': await dhs.toSerializable(),
+        'dhr': dhr != null ? await dhr!.toSerializable() : null,
+        'rk': base64Encode(rk),
+        'cks': cks != null ? base64Encode(cks!) : null,
+        'ckr': ckr != null ? base64Encode(ckr!) : null,
+        'ns': ns,
+        'nr': nr,
+        'pn': pn,
+        'ik': await ik.toSerializable(),
+        'sessionAd': base64Encode(sessionAd),
+        'acknowledged': acknowledged,
+        'kex': await kex.toSerializable(),
+      };
+
+  static Future<RatchetState> fromSerializable(
+    Map<String, dynamic> json,
+  ) async {
+    final dhrJson = json['dhr'];
+
+    return RatchetState(
+      dhs: await OmemoKeyPair.fromSerializable(
+        Map<String, dynamic>.from(json['dhs'] as Map),
+      ),
+      dhr: dhrJson != null
+          ? OmemoPublicKey.fromSerializable(
+              Map<String, dynamic>.from(dhrJson as Map),
+            )
+          : null,
+      rk: base64Decode(json['rk'] as String),
+      cks: json['cks'] != null ? base64Decode(json['cks'] as String) : null,
+      ckr: json['ckr'] != null ? base64Decode(json['ckr'] as String) : null,
+      ns: json['ns'] as int,
+      nr: json['nr'] as int,
+      pn: json['pn'] as int,
+      ik: OmemoPublicKey.fromSerializable(
+        Map<String, dynamic>.from(json['ik'] as Map),
+      ),
+      sessionAd: base64Decode(json['sessionAd'] as String),
+      acknowledged: json['acknowledged'] as bool,
+      kex: await KeyExchangeData.fromSerializable(
+        Map<String, dynamic>.from(json['kex'] as Map),
+      ),
+    );
+  }
 }
 
 /// Key exchange data for ratchet initialization.
@@ -109,4 +157,26 @@ class KeyExchangeData {
 
   /// The identity key used in the key exchange.
   final OmemoPublicKey ik;
+
+  Future<Map<String, dynamic>> toSerializable() async => {
+        'pkId': pkId,
+        'spkId': spkId,
+        'ik': await ik.toSerializable(),
+        'ek': await ek.toSerializable(),
+      };
+
+  static Future<KeyExchangeData> fromSerializable(
+    Map<String, dynamic> json,
+  ) async {
+    return KeyExchangeData(
+      json['pkId'] as int,
+      json['spkId'] as int,
+      OmemoPublicKey.fromSerializable(
+        Map<String, dynamic>.from(json['ik'] as Map),
+      ),
+      OmemoPublicKey.fromSerializable(
+        Map<String, dynamic>.from(json['ek'] as Map),
+      ),
+    );
+  }
 }

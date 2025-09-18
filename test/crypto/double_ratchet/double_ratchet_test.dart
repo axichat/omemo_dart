@@ -492,6 +492,52 @@ void main() {
       final ratchet2EkBytes = await alicesRatchet2.kex.ek.getBytes();
       expect(ratchet1EkBytes, isNot(equals(ratchet2EkBytes)));
     });
+
+    test('should serialize and restore ratchet state for isolate transfer',
+        () async {
+      const bobJid = TestJids.bobAlternate;
+      final ikAlice = await OmemoKeyPair.generateNewPair(KeyPairType.ed25519);
+      final ikBob = await OmemoKeyPair.generateNewPair(KeyPairType.ed25519);
+      final spkBob = await OmemoKeyPair.generateNewPair(KeyPairType.x25519);
+      final opkBob = await OmemoKeyPair.generateNewPair(KeyPairType.x25519);
+
+      final bundleBob = OmemoBundle(
+        bobJid,
+        1,
+        await spkBob.pk.asBase64(),
+        3,
+        base64Encode(await sig(ikBob, await spkBob.pk.getBytes())),
+        await ikBob.pk.asBase64(),
+        {2: await opkBob.pk.asBase64()},
+        null,
+      );
+
+      final resultAliceRaw = await x3dhFromBundle(bundleBob, ikAlice);
+      final resultAlice = resultAliceRaw.get<X3DHAliceResult>();
+
+      final ratchet = await OmemoDoubleRatchet.initiateNewSession(
+        spkBob.pk,
+        bundleBob.spkId,
+        ikBob.pk,
+        ikAlice.pk,
+        resultAlice.ek.pk,
+        resultAlice.sk,
+        resultAlice.ad,
+        resultAlice.opkId,
+      );
+
+      final serialized = await ratchet.toSerializable();
+      final restored = await OmemoDoubleRatchet.fromSerializable(serialized);
+
+      expect(restored.sessionAd, equals(ratchet.sessionAd));
+      expect(restored.acknowledged, equals(ratchet.acknowledged));
+      expect(restored.kex.pkId, equals(ratchet.kex.pkId));
+      expect(restored.kex.spkId, equals(ratchet.kex.spkId));
+      expect(restored.kex.ik, equals(ratchet.kex.ik));
+      expect(restored.kex.ek, equals(ratchet.kex.ek));
+      expect(restored.dhr, equals(ratchet.dhr));
+      expect(await restored.dhs.equals(ratchet.dhs), isTrue);
+    });
   });
 
   group('Legacy Double Ratchet Integration Test', () {
