@@ -514,8 +514,14 @@ void main() {
 
       final resultAliceRaw = await x3dhFromBundle(bundleBob, ikAlice);
       final resultAlice = resultAliceRaw.get<X3DHAliceResult>();
+      final resultBob = await x3dhFromInitialMessage(
+        X3DHMessage(ikAlice.pk, resultAlice.ek.pk, 2),
+        spkBob,
+        opkBob,
+        ikBob,
+      );
 
-      final ratchet = await OmemoDoubleRatchet.initiateNewSession(
+      final alicesRatchet = await OmemoDoubleRatchet.initiateNewSession(
         spkBob.pk,
         bundleBob.spkId,
         ikBob.pk,
@@ -525,18 +531,83 @@ void main() {
         resultAlice.ad,
         resultAlice.opkId,
       );
+      final bobsRatchet = await OmemoDoubleRatchet.acceptNewSession(
+        spkBob,
+        bundleBob.spkId,
+        ikAlice.pk,
+        2,
+        resultAlice.ek.pk,
+        resultBob.sk,
+        resultBob.ad,
+      );
 
-      final serialized = await ratchet.toSerializable();
-      final restored = await OmemoDoubleRatchet.fromSerializable(serialized);
+      final aliceSerialized = await alicesRatchet.toSerializable();
+      final aliceRestored = await OmemoDoubleRatchet.fromSerializable(
+        aliceSerialized,
+      );
 
-      expect(restored.sessionAd, equals(ratchet.sessionAd));
-      expect(restored.acknowledged, equals(ratchet.acknowledged));
-      expect(restored.kex.pkId, equals(ratchet.kex.pkId));
-      expect(restored.kex.spkId, equals(ratchet.kex.spkId));
-      expect(restored.kex.ik, equals(ratchet.kex.ik));
-      expect(restored.kex.ek, equals(ratchet.kex.ek));
-      expect(restored.dhr, equals(ratchet.dhr));
-      expect(await restored.dhs.equals(ratchet.dhs), isTrue);
+      expect(aliceSerialized['version'], equals(2));
+      expect(
+        (aliceSerialized['skipKeys'] as Map<String, dynamic>)['entries'],
+        isEmpty,
+      );
+      expect(aliceRestored.sessionAd, equals(alicesRatchet.sessionAd));
+      expect(aliceRestored.acknowledged, equals(alicesRatchet.acknowledged));
+      expect(aliceRestored.kex.pkId, equals(alicesRatchet.kex.pkId));
+      expect(aliceRestored.kex.spkId, equals(alicesRatchet.kex.spkId));
+      expect(aliceRestored.kex.ik, equals(alicesRatchet.kex.ik));
+      expect(aliceRestored.kex.ek, equals(alicesRatchet.kex.ek));
+      expect(aliceRestored.dhr, equals(alicesRatchet.dhr));
+      expect(await aliceRestored.dhs.equals(alicesRatchet.dhs), isTrue);
+
+      // Alice sends two messages; Bob receives the second first, forcing a skip key.
+      const firstMessageText = 'skip-key-one';
+      const secondMessageText = 'skip-key-two';
+      final firstMessage =
+          await alicesRatchet.ratchetEncrypt(utf8.encode(firstMessageText));
+      final secondMessage =
+          await alicesRatchet.ratchetEncrypt(utf8.encode(secondMessageText));
+
+      final bobSecondResult = await bobsRatchet.ratchetDecrypt(secondMessage);
+      expect(bobSecondResult.isType<List<int>>(), isTrue);
+      expect(
+        utf8.decode(bobSecondResult.get<List<int>>()),
+        equals(secondMessageText),
+      );
+
+      final bobSerialized = await bobsRatchet.toSerializable();
+      expect(bobSerialized['version'], equals(2));
+      final skipKeys = bobSerialized['skipKeys'] as Map<String, dynamic>;
+      final skipEntries = skipKeys['entries'] as List<dynamic>;
+      expect(skipEntries.length, equals(1));
+
+      final skipEntry = Map<String, dynamic>.from(skipEntries.first as Map);
+      final skipKeyMetadata =
+          Map<String, dynamic>.from(skipEntry['key'] as Map<String, dynamic>);
+      expect(skipKeyMetadata['n'], equals(1));
+
+      final bobRestored =
+          await OmemoDoubleRatchet.fromSerializable(bobSerialized);
+      final bobFirstResult = await bobRestored.ratchetDecrypt(firstMessage);
+      expect(bobFirstResult.isType<List<int>>(), isTrue);
+      expect(
+        utf8.decode(bobFirstResult.get<List<int>>()),
+        equals(firstMessageText),
+      );
+
+      final bobReserialized = await bobRestored.toSerializable();
+      final skipEntriesAfter = (bobReserialized['skipKeys']
+          as Map<String, dynamic>)['entries'] as List<dynamic>;
+      expect(skipEntriesAfter, isEmpty);
+
+      final futureStateSerialized = Map<String, dynamic>.from(aliceSerialized);
+      futureStateSerialized['customFuture'] = {'flag': true};
+      final ratchetWithFuture = await OmemoDoubleRatchet.fromSerializable(
+        futureStateSerialized,
+      );
+      expect(ratchetWithFuture.futureState['customFuture'], {'flag': true});
+      final futureRoundTrip = await ratchetWithFuture.toSerializable();
+      expect(futureRoundTrip['customFuture'], {'flag': true});
     });
   });
 

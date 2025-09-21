@@ -16,14 +16,24 @@ import 'package:omemo_dart/src/ratchet/skip_key_manager.dart';
 
 // SkippedKey and KeyExchangeData moved to separate files
 
+const _doubleRatchetSerializationVersion = 2;
+
 class OmemoDoubleRatchet {
-  OmemoDoubleRatchet._(this._state, this._skipKeyManager);
+  OmemoDoubleRatchet._(
+    this._state,
+    this._skipKeyManager, [
+    Map<String, dynamic>? passthroughState,
+  ]) : _passthroughState =
+            Map<String, dynamic>.from(passthroughState ?? const {});
 
   /// The immutable state of the ratchet.
   RatchetState _state;
 
   /// Manager for skipped message keys.
   final SkipKeyManager _skipKeyManager;
+
+  /// Holds opaque state we do not yet understand but should round-trip.
+  final Map<String, dynamic> _passthroughState;
 
   // Getters for state properties
   OmemoKeyPair get dhs => _state.dhs;
@@ -39,17 +49,49 @@ class OmemoDoubleRatchet {
   bool get acknowledged => _state.acknowledged;
   KeyExchangeData get kex => _state.kex;
 
-  Future<Map<String, dynamic>> toSerializable() async => {
-        'state': await _state.toSerializable(),
-      };
+  /// Returns a copy of opaque fields we do not yet interpret but keep persistent.
+  Map<String, dynamic> get futureState =>
+      Map<String, dynamic>.from(_passthroughState);
+
+  /// Merges [newState] into the preserved future-state map for passthrough data.
+  void mergeFutureState(Map<String, dynamic> newState) {
+    _passthroughState.addAll(newState);
+  }
+
+  Future<Map<String, dynamic>> toSerializable() async {
+    final serialized = <String, dynamic>{
+      'version': _doubleRatchetSerializationVersion,
+      'state': await _state.toSerializable(),
+      'skipKeys': await _skipKeyManager.toSerializable(),
+    };
+    serialized.addAll(_passthroughState);
+    return serialized;
+  }
 
   static Future<OmemoDoubleRatchet> fromSerializable(
     Map<String, dynamic> json,
   ) async {
+    final jsonCopy = Map<String, dynamic>.from(json);
+
+    final stateRaw = jsonCopy.remove('state');
+    if (stateRaw == null) {
+      throw ArgumentError('Missing ratchet state in serialized data');
+    }
+
     final state = await RatchetState.fromSerializable(
-      Map<String, dynamic>.from(json['state'] as Map),
+      Map<String, dynamic>.from(stateRaw as Map),
     );
-    return OmemoDoubleRatchet._(state, SkipKeyManager());
+
+    final skipKeysRaw = jsonCopy.remove('skipKeys');
+    final skipKeyManager = skipKeysRaw != null
+        ? await SkipKeyManager.fromSerializable(
+            Map<String, dynamic>.from(skipKeysRaw as Map),
+          )
+        : SkipKeyManager();
+
+    jsonCopy.remove('version');
+
+    return OmemoDoubleRatchet._(state, skipKeyManager, jsonCopy);
   }
 
   /// Sets the acknowledged status.
@@ -406,7 +448,11 @@ class OmemoDoubleRatchet {
       kex: _state.kex,
     );
 
-    return OmemoDoubleRatchet._(stateCopy, _skipKeyManager.clone());
+    return OmemoDoubleRatchet._(
+      stateCopy,
+      _skipKeyManager.clone(),
+      _passthroughState,
+    );
   }
 
   /// Computes the fingerprint of the double ratchet.

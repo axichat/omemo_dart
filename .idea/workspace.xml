@@ -4,20 +4,11 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Add developer resources">
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Update changelog">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CHANGELOG.md" beforeDir="false" afterPath="$PROJECT_DIR$/CHANGELOG.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/core/manager.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/core/manager.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/models/errors.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/models/errors.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/models/keys.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/models/keys.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/protocol/stanza/bundle.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/protocol/stanza/bundle.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/lib/src/ratchet/double_ratchet/double_ratchet.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/ratchet/double_ratchet/double_ratchet.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/ratchet/ratchet_state.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/ratchet/ratchet_state.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/pubspec.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/pubspec.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/core/manager_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/core/manager_test.dart" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/src/ratchet/skip_key_manager.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/ratchet/skip_key_manager.dart" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/test/crypto/double_ratchet/double_ratchet_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/crypto/double_ratchet/double_ratchet_test.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/models/keys_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/models/keys_test.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -227,7 +218,23 @@
       <option name="project" value="LOCAL" />
       <updated>1757136012529</updated>
     </task>
-    <option name="localTasksCounter" value="14" />
+    <task id="LOCAL-00014" summary="Add isolate functionality to ratchet building">
+      <option name="closed" value="true" />
+      <created>1758236537970</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1758236537970</updated>
+    </task>
+    <task id="LOCAL-00015" summary="Update changelog">
+      <option name="closed" value="true" />
+      <created>1758236825623</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1758236825623</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -254,6 +261,8 @@
     <MESSAGE value="Clean up static errors" />
     <MESSAGE value="Update MIGRATION_GUIDE.md" />
     <MESSAGE value="Add developer resources" />
-    <option name="LAST_COMMIT_MESSAGE" value="Add developer resources" />
+    <MESSAGE value="Add isolate functionality to ratchet building" />
+    <MESSAGE value="Update changelog" />
+    <option name="LAST_COMMIT_MESSAGE" value="Update changelog" />
   </component>
 </project>
