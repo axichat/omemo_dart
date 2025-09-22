@@ -4,11 +4,8 @@
     <option name="autoReloadType" value="NONE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Update changelog">
+    <list default="true" id="e80c60ad-0c3d-4b6d-aadc-bfd7b8b39b86" name="Changes" comment="Fix ratchet serialization">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/ratchet/double_ratchet/double_ratchet.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/ratchet/double_ratchet/double_ratchet.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/lib/src/ratchet/skip_key_manager.dart" beforeDir="false" afterPath="$PROJECT_DIR$/lib/src/ratchet/skip_key_manager.dart" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test/crypto/double_ratchet/double_ratchet_test.dart" beforeDir="false" afterPath="$PROJECT_DIR$/test/crypto/double_ratchet/double_ratchet_test.dart" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -234,7 +231,15 @@
       <option name="project" value="LOCAL" />
       <updated>1758236825623</updated>
     </task>
-    <option name="localTasksCounter" value="16" />
+    <task id="LOCAL-00016" summary="Fix ratchet serialization">
+      <option name="closed" value="true" />
+      <created>1758493447988</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1758493447988</updated>
+    </task>
+    <option name="localTasksCounter" value="17" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -263,6 +268,7 @@
     <MESSAGE value="Add developer resources" />
     <MESSAGE value="Add isolate functionality to ratchet building" />
     <MESSAGE value="Update changelog" />
-    <option name="LAST_COMMIT_MESSAGE" value="Update changelog" />
+    <MESSAGE value="Fix ratchet serialization" />
+    <option name="LAST_COMMIT_MESSAGE" value="Fix ratchet serialization" />
   </component>
 </project>

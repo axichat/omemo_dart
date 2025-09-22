@@ -1,5 +1,3 @@
-import 'package:omemo_dart/src/helpers.dart';
-
 /// Manages device lists for JIDs and tracks request status
 class DeviceListManager {
   DeviceListManager({
@@ -20,12 +18,15 @@ class DeviceListManager {
 
   /// Sets the device list for a JID
   void setDeviceList(String jid, List<int> devices) {
-    _deviceList[jid] = devices;
+    _deviceList[jid] = List<int>.from(devices);
   }
 
   /// Adds a device to the device list for a JID
   void addDevice(String jid, int deviceId) {
-    _deviceList.appendOrCreate(jid, deviceId);
+    final devices = _deviceList.putIfAbsent(jid, () => <int>[]);
+    if (!devices.contains(deviceId)) {
+      devices.add(deviceId);
+    }
   }
 
   /// Checks if we have a device list for a JID
@@ -43,9 +44,10 @@ class DeviceListManager {
 
   /// Updates the device list for a JID and commits it
   Future<void> updateDeviceList(String jid, List<int> devices) async {
-    _deviceList[jid] = devices;
+    final mutableDevices = List<int>.from(devices);
+    _deviceList[jid] = mutableDevices;
     _deviceListRequested[jid] = true;
-    await commitDeviceList(jid, devices);
+    await commitDeviceList(jid, mutableDevices);
   }
 
   /// Removes the device list for a JID
@@ -65,6 +67,6 @@ class DeviceListManager {
 
   /// Loads device list from provided data
   void loadDeviceList(String jid, List<int> devices) {
-    _deviceList[jid] = devices;
+    _deviceList[jid] = List<int>.from(devices);
   }
 }
